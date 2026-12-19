@@ -240,6 +240,7 @@ export default function RoleWorkspace({ id }: { id: string }) {
 
       {selectedRanked && (
         <CandidateDrawer
+          key={selectedRanked.candidate._id}
           ranked={selectedRanked}
           card={card}
           total={ranked.length}

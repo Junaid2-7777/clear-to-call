@@ -5,6 +5,7 @@ import type { Ranked } from "@/lib/scoring";
 import type { Evidence, Scorecard } from "@/lib/types";
 import { Badges, displayName } from "./Shortlist";
 import { Button, CopyButton, Pill, ScoreRing, TierChip, cx } from "./ui";
+import OutreachBox from "./OutreachBox";
 
 const FLAG_LABEL: Record<string, string> = {
   employment_gap: "Employment gap",
@@ -253,6 +254,11 @@ export default function CandidateDrawer({
                 ))}
               </ol>
             </section>
+
+            <OutreachBox
+              candidateId={c._id}
+              suggested={result.tier === "clear" || result.tier === "conditional" ? "invite" : "decline"}
+            />
 
             {/* Red flags + strengths */}
             <section className="grid sm:grid-cols-2 gap-4">
