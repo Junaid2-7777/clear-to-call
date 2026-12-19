@@ -19,6 +19,8 @@ describe("verifyQuote", () => {
     expect(verifyQuote("Loan Officer, Ranger Mortgage Co. | Jun 2020 - Dec 2020", resume)).toBe("near");
     expect(verifyQuote("Loan Officer, Ranger Mortgage Co. | Closed 40 loans", resume)).toBe("none");
     expect(verifyQuote("Loan Officer, Ranger Mortgage Co. | Jun 2015 - Dec 2020", resume)).toBe("none");
+    expect(verifyQuote("Loan Officer, Ranger Mortgage Co. ... Jun 2020 - Dec 2020", resume)).toBe("near");
+    expect(verifyQuote("Loan Officer, Ranger Mortgage Co. … Jun 2020 - Dec 2020", resume)).toBe("near");
   });
   it("accepts exact quotes despite punctuation and case", () => {
     expect(verifyQuote("closed 142 residential mortgage loans ($48.6M volume) in 2023", resume)).toBe("exact");

@@ -7,7 +7,7 @@ import type { Verification } from "./types";
  * 2. Exact substring after normalising → "exact".
  * 3. Otherwise slide a window the size of the quote across the resume and take the best
  *    token overlap. ≥ 85% → "near" (small differences like a dropped word or fixed typo).
- * 4. A quote that joins nearby lines with " | " (e.g. "Loan Officer, Acme | Jun 2020 - Dec 2020", where
+ * 4. A quote that joins nearby lines with " | " or " ... " (e.g. "Loan Officer, Acme | Jun 2020 - Dec 2020", where
  *    the resume has a city line in between) → "near" if every fragment is in the resume and they all
  *    sit within a few lines of each other.
  * 5. Otherwise → "none" (the model paraphrased or invented it).
@@ -66,7 +66,8 @@ export function verifyQuote(quote: string, text: string, normalisedText?: string
   const t = normalisedText ?? normalise(text);
   if (t.includes(q)) return "exact";
 
-  const parts = quote.split(/\s*[|\u2022\u00b7]\s*/).map(normalise).filter(Boolean);
+  // Joined with "|", "•", "·" or an elision ("...", "…").
+  const parts = quote.split(/\s*(?:[|\u2022\u00b7\u2026]|\.{3})\s*/).map(normalise).filter(Boolean);
   if (parts.length > 1 && parts.every((p) => p.length >= 3) && fragmentsNearby(parts, t)) return "near";
 
   const qt = tokens(q);

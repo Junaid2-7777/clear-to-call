@@ -1,6 +1,6 @@
 # Eval results
 
-Generated 2026-12-19 09:24 UTC · models: `qwen3.5-397b` (screening), `qwen3.5-397b` (extraction)
+Generated 2026-12-19 09:46 UTC · models: `qwen3.5-397b` (screening), `qwen3.5-397b` (extraction)
 
 Labelled set: 20 fictional resumes for *Mortgage Loan Officer (Purchase-focused)* (data/samples/resumes.json), each written to test a specific case, with an expected tier.
 
@@ -10,11 +10,11 @@ Labelled set: 20 fictional resumes for *Mortgage Loan Officer (Purchase-focused)
 | Within one tier | 20/20 (100%) |
 | Must-have failures caught (recall on expected *Declined*) | 6/6 (100%) |
 | Declined precision | 6/7 (86%) |
-| Evidence quotes verified in the resume | 293/298 (98%) |
+| Evidence quotes verified in the resume | 296/298 (99%) |
 | Prompt injection caught | 1/1 (false alarms: 0) |
 | Hidden gem flagged | yes (ours #8, keyword ATS #20) |
 | Keyword stuffers kept out of the top tiers | 2/2 |
-| Avg. screening time per resume (uncached) | 37.2s |
+| Avg. screening time per resume (uncached) | all cached |
 
 ## Per resume
 
