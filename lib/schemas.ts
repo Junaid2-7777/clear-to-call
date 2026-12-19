@@ -55,19 +55,20 @@ const Quotes = z.array(z.string()).max(3).describe("Verbatim quotes copied exact
 
 export const ScreeningSchema = z.object({
   knockouts: z.array(
+    // Evidence and working come BEFORE the verdict, so the verdict follows from the reasoning.
     z.object({
       id: z.string(),
-      status: z.enum(["met", "not_met", "unclear"]),
-      note: z.string(),
       evidence: Quotes,
+      note: z.string(),
+      status: z.enum(["met", "not_met", "unclear"]),
     }),
   ),
   criteria: z.array(
     z.object({
       id: z.string(),
-      score: z.number().int().min(0).max(5),
-      rationale: z.string(),
       evidence: Quotes,
+      rationale: z.string(),
+      score: z.number().int().min(0).max(5),
     }),
   ),
   niceToHaves: z.array(z.object({ id: z.string(), met: z.boolean(), evidence: Quotes })),
@@ -85,6 +86,7 @@ export const ScreeningSchema = z.object({
         ]),
         detail: z.string(),
         quote: z.string().nullable(),
+        severity: z.enum(["minor", "major"]),
       }),
     )
     .max(5),

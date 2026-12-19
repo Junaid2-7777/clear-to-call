@@ -51,7 +51,8 @@ export type Screening = {
   knockouts: { id: string; status: KnockoutStatus; note: string; evidence: Evidence[] }[];
   criteria: { id: string; score: number; rationale: string; evidence: Evidence[] }[];
   niceToHaves: { id: string; met: boolean; evidence: Evidence[] }[];
-  redFlags: { type: RedFlagType; detail: string; quote: string | null }[];
+  /** severity is missing on results screened before it existed: treated as minor. */
+  redFlags: { type: RedFlagType; detail: string; quote: string | null; severity?: "minor" | "major" }[];
   conditions: { question: string; why: string }[];
   strengths: string[];
   summary: string;

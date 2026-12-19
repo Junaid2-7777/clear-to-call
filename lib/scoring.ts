@@ -12,6 +12,9 @@ import type { CandidateDTO, Scorecard, Screening, Tier } from "./types";
  *   must-have on score alone: a thin or vague resume goes to Refer, so a human takes a look.
  * - Otherwise the weighted score decides: Clear to Call ≥ 75, Conditional ≥ 60, else Refer.
  * - A must-have that is unclear (or "met" without a verified quote) caps the tier at Refer.
+ * - Content aimed at the AI screener caps the tier at Refer: a human looks first.
+ * - "Clear to Call" means fully vetted, so a major red flag (long gap, job-hopping, contradictions)
+ *   caps it at Conditional, with the question to ask on the call.
  */
 export const TIER_THRESHOLDS = { clear: 75, conditional: 60 } as const;
 /** Without at least one verified quote, a criterion can't score above this. */
@@ -41,6 +44,18 @@ export type ScoreResult = {
   criterion: { id: string; raw: number; effective: number; capped: boolean; weightPct: number }[];
   verifiedRatio: number;
   evidenceCount: number;
+  /** Why the tier is lower than the score alone would give, if it is. */
+  capReason: string | null;
+};
+
+const RED_FLAG_LABEL: Record<string, string> = {
+  employment_gap: "employment gap",
+  short_tenure: "short tenures",
+  vague_claims: "vague claims",
+  inconsistency: "inconsistent dates or titles",
+  missing_info: "missing key information",
+  suspicious_content: "suspicious content",
+  other: "red flag",
 };
 
 export function weightPercentages(card: Scorecard): Record<string, number> {
@@ -97,8 +112,21 @@ export function scoreScreening(s: Screening, card: Scorecard): ScoreResult {
     .filter((id) => !knockoutsFailed.includes(id));
 
   let tier: Tier = score >= TIER_THRESHOLDS.clear ? "clear" : score >= TIER_THRESHOLDS.conditional ? "conditional" : "refer";
+  let capReason: string | null = null;
+  const major = s.redFlags.find((f) => f.severity === "major" && f.type !== "suspicious_content");
   if (knockoutsFailed.length) tier = "declined";
-  else if (knockoutsUnclear.length) tier = "refer";
+  else if (knockoutsUnclear.length) {
+    if (tier !== "refer") capReason = "A must-have is unclear from the resume, so a human should check it.";
+    tier = "refer";
+  } else if (s.suspicious?.detected) {
+    // Content aimed at the AI screener: never let it reach the top tiers without a human look.
+    if (tier !== "refer") capReason = "The resume contains content aimed at an AI screener, so a human should review it first.";
+    tier = "refer";
+  } else if (tier === "clear" && major) {
+    // "Clear to Call" means fully vetted: a major open question makes it Conditional.
+    capReason = `Scores high, but has a major ${RED_FLAG_LABEL[major.type] ?? "red flag"} to resolve on the call.`;
+    tier = "conditional";
+  }
 
   return {
     score,
@@ -108,6 +136,7 @@ export function scoreScreening(s: Screening, card: Scorecard): ScoreResult {
     criterion,
     verifiedRatio: evidenceCount ? verifiedCount / evidenceCount : 0,
     evidenceCount,
+    capReason,
   };
 }
 

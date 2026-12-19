@@ -4,7 +4,7 @@ import type { Scorecard } from "@/lib/types";
 // The model scores each criterion and must quote the resume. It never produces the final score:
 // lib/scoring.ts does that from the weights, after lib/verify.ts has checked every quote.
 
-export const SCREEN_PROMPT_VERSION = "screen-v2";
+export const SCREEN_PROMPT_VERSION = "screen-v3";
 
 export const SCREEN_SYSTEM = `You are a meticulous, fair recruiting screener. You judge one resume against a scorecard.
 
@@ -51,10 +51,16 @@ Also return:
 - niceToHaves: met true/false with evidence.
 - redFlags (0-5): real concerns only: employment gaps over 6 months, several jobs under a year,
   vague claims without results, inconsistent dates or titles, missing key info, suspicious content.
+  severity "major" when it must be resolved before this person is fully vetted: an unexplained gap over
+  12 months, three or more recent jobs under a year, dates or titles that contradict each other, no
+  results at all for the role's core output, or suspicious content. Otherwise "minor".
 - conditions (2-5): the exact questions a recruiter should ask on a 15-minute phone screen to resolve the
   biggest uncertainties for THIS candidate. Specific, not generic. "why" says what it resolves.
 - strengths (1-3): short phrases.
 - summary: one sentence (max 25 words) a recruiter would say to the hiring manager about this candidate.
+
+ORDER: for every knockout and criterion, collect the evidence first, then write the note / rationale,
+and only then decide the status / score, so the verdict follows from your reasoning.
 
 Return one entry for EVERY knockout id, criterion id and nice-to-have id in the scorecard, using those exact ids.`;
 

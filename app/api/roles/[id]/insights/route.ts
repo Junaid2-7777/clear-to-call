@@ -4,7 +4,7 @@ import { Candidate, Role, toCandidateDTO } from "@/lib/models";
 import { buildInsights } from "@/lib/services";
 import { errorResponse, fail, json } from "@/lib/http";
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 export async function POST(_req: Request, ctx: RouteContext<"/api/roles/[id]/insights">) {
   try {

@@ -1,4 +1,4 @@
-import { callJSON, MODELS } from "./llm";
+import { callJSON, MODELS, type Reasoning } from "./llm";
 import { DistributionSchema, InsightsSchema, PostingSchema, ScorecardDraftSchema } from "./schemas";
 import { SCORECARD_SYSTEM, scorecardUser } from "@/prompts/scorecard";
 import { INSIGHTS_SYSTEM, insightsUser } from "@/prompts/insights";
@@ -31,15 +31,22 @@ export async function draftScorecard(jd: string) {
 }
 
 /** Pool insights: anonymised table of results → patterns and suggested scorecard changes. */
+/** One call per pool, reasoning over every candidate at once: thinking pays off here (see docs/model-bakeoff.md). */
+const INSIGHTS_REASONING = (process.env.INSIGHTS_REASONING || "low") as Reasoning;
+
 export async function buildInsights(card: Scorecard, candidates: CandidateDTO[]): Promise<Insights> {
   const ranked = rankPool(candidates, card);
   const table = ranked.map((r, i) => ({
     id: `C${String(i + 1).padStart(2, "0")}`,
     tier: TIER_LABEL[r.result.tier],
     score: r.result.score,
-    knockouts: Object.fromEntries(r.candidate.screening!.knockouts.map((k) => [k.id, k.status])),
+    // Status plus the screener's working (e.g. role spans for a years requirement). Screening ran on
+    // redacted text, so these notes carry no names.
+    knockouts: Object.fromEntries(
+      r.candidate.screening!.knockouts.map((k) => [k.id, { status: k.status, note: k.note.slice(0, 300) }]),
+    ),
     criteria: Object.fromEntries(r.result.criterion.map((c) => [c.id, c.effective])),
-    yearsExperience: r.candidate.profile?.totalYearsExperience ?? null,
+    totalWorkYears: r.candidate.profile?.totalYearsExperience ?? null,
     summary: r.candidate.screening!.summary,
   }));
   const { data } = await callJSON({
@@ -49,6 +56,7 @@ export async function buildInsights(card: Scorecard, candidates: CandidateDTO[])
     schema: InsightsSchema,
     name: "pool_insights",
     maxTokens: 2500,
+    reasoning: INSIGHTS_REASONING,
   });
   // Drop suggestions that point at ids that don't exist.
   const ids = new Set([...card.knockouts.map((k) => k.id), ...card.criteria.map((c) => c.id)]);

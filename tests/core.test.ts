@@ -120,6 +120,25 @@ describe("scoreScreening", () => {
     expect(scoreScreening(screening({ knockouts: [{ id: "k1", status: "not_met", note: "", evidence: [] }] }), card).tier).toBe("declined");
     expect(scoreScreening(screening({ knockouts: [{ id: "k1", status: "unclear", note: "", evidence: [] }] }), card).tier).toBe("refer");
   });
+  it("a major red flag caps Clear to Call at Conditional; suspicious content caps at Refer", () => {
+    const strong = (extra: Partial<Screening>) =>
+      screening({
+        criteria: [
+          { id: "c1", score: 5, rationale: "", evidence: ev("exact") },
+          { id: "c2", score: 5, rationale: "", evidence: ev("exact") },
+        ],
+        ...extra,
+      });
+    expect(scoreScreening(strong({}), card).tier).toBe("clear");
+    const flagged = scoreScreening(
+      strong({ redFlags: [{ type: "short_tenure", detail: "", quote: null, severity: "major" }] }),
+      card,
+    );
+    expect(flagged.tier).toBe("conditional");
+    expect(flagged.capReason).toMatch(/short tenures/);
+    expect(scoreScreening(strong({ redFlags: [{ type: "short_tenure", detail: "", quote: null, severity: "minor" }] }), card).tier).toBe("clear");
+    expect(scoreScreening(strong({ suspicious: { detected: true, detail: "x" } }), card).tier).toBe("refer");
+  });
   it("never auto-declines a candidate who meets every must-have", () => {
     const weak = screening({
       criteria: [

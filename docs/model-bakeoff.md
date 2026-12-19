@@ -1,5 +1,18 @@
 # Model bake-off
 
+**Decision:** `qwen3.5-397b` for every call (extraction, screening, insights, posting, outreach). Thinking is
+**off** for per-resume screening and **on (low)** for pool insights.
+
+- Screening with thinking on was ~3x slower (~100s per resume), hit the 110s timeout and rate limits, and did not
+  agree with the labels any better. The real problems were missing context, not missing thinking: the model did
+  not know today's date, and it gave a verdict before its working. Fixing those (prompt `screen-v3`) took the full
+  20-resume eval from 60% to 75% exact tier agreement (100% within one tier). See [eval-results.md](eval-results.md).
+- Pool insights is one call that reasons across all 20 candidates. Without thinking it mislabelled tiers; with
+  thinking it was accurate. ~100s once per pool is worth it, and the demo pool has it precomputed.
+- Model choice was on quality, not cost: `glm-5.2` was faster but put a declined-tier candidate (08) in Clear to Call.
+
+The table below is the first run (prompt `screen-v1`, before the date and ordering fixes), kept as a record.
+
 Screening 6 labelled sample resumes (01, 04, 08, 10, 11, 16) for *Mortgage Loan Officer (Purchase-focused)*. Extraction model fixed.
 
 | Model | Thinking | Valid JSON | Tier agreement | Quotes verified | Avg time |

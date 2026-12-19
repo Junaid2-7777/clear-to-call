@@ -154,6 +154,7 @@ export default function CandidateDrawer({
                 <Badges r={ranked} />
               </div>
               <p className="text-sm text-slate-600 mt-0.5">{s.summary}</p>
+              {result.capReason && <p className="text-xs text-amber-700 mt-0.5">⚠ {result.capReason}</p>}
               <p className="text-xs text-slate-400 mt-0.5">
                 Rank #{ranked.rank} of {total} · keyword ATS would rank #{ranked.keywordRank} · {c.fileName}
                 {!blind && c.profile?.totalYearsExperience != null && ` · ~${c.profile.totalYearsExperience} yrs experience`}

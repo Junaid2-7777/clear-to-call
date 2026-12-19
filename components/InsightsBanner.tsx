@@ -169,6 +169,7 @@ export default function InsightsBanner({
         <Button size="sm" onClick={analyse} loading={busy}>
           Analyse the pool
         </Button>
+        {busy && <p className="w-full text-xs text-slate-500">Reasoning across every candidate at once. This takes a minute or two.</p>}
         {error && <p className="w-full text-xs text-rose-700">{error}</p>}
       </div>
     );
