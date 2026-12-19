@@ -10,7 +10,7 @@ export default function AppleIcon() {
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: BRAND.night }}>
         <svg width="120" height="120" viewBox="0 0 24 24">
           <path d={HANDSET_PATH} fill={BRAND.paper} stroke={BRAND.paper} strokeWidth="1.1" strokeLinejoin="round" />
-          <path d={TICK_PATH} fill="none" stroke={BRAND.mint} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={TICK_PATH} fill="none" stroke={BRAND.accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
     ),

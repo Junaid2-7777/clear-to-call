@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import DemoButton from "@/components/site/DemoButton";
+import Silk from "@/components/site/Silk";
+import { Check, Gem, Plus } from "@/components/icons";
 import { ScoreRing, TierChip } from "@/components/ui";
 import type { Tier } from "@/lib/types";
 
@@ -45,7 +47,7 @@ function Step({
       <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,360px)]">
         <div>
           <p className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-signal font-mono text-xs text-paper shadow-[0_6px_16px_-6px_rgba(16,115,79,.8)]">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-signal font-mono text-xs text-white">
               {String(n).padStart(2, "0")}
             </span>
             <span className="label text-signal">Step {n}</span>
@@ -61,7 +63,7 @@ function Step({
 
 function Frame({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <figure className="lift rounded-[20px] border border-rule/80 bg-white p-5 transition duration-500 hover:-translate-y-1 lg:rotate-[0.6deg] lg:hover:rotate-0">
+    <figure className="lift rounded-[20px] border border-rule/80 bg-white p-5">
       <figcaption className="label mb-3 text-secondary">{label}</figcaption>
       {children}
     </figure>
@@ -72,12 +74,9 @@ export default function Guide() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="max-w-3xl">
-        <p className="label inline-flex items-center gap-2 text-signal">
-          <span className="h-px w-6 bg-signal/50" aria-hidden />
-          Guide · 2 minutes
-        </p>
+        <p className="label text-secondary">Guide · 2 minutes</p>
         <h1 className="display mt-4 text-[2.6rem] sm:text-6xl">
-          How to use <span className="serif-i text-signal">Clear to Call</span>
+          How to use Clear to Call
         </h1>
         <p className="mt-4 text-lg text-secondary">
           Seven short steps, from a job description to knowing who to phone. You don&apos;t need an account, and the sample
@@ -146,8 +145,8 @@ export default function Guide() {
               <Frame label="The “What we look for” tab">
                 <p className="text-xs font-semibold text-secondary">MUST-HAVES</p>
                 <ul className="mt-1 space-y-1 text-sm">
-                  <li>✓ Active NMLS license</li>
-                  <li>✓ 5+ years originating mortgages</li>
+                  <li className="flex items-center gap-2"><Check size={14} className="text-burgundy" /> Active NMLS license</li>
+                  <li className="flex items-center gap-2"><Check size={14} className="text-burgundy" /> 5+ years originating mortgages</li>
                 </ul>
                 <p className="mt-3 text-xs font-semibold text-secondary">SCORED 0 TO 5</p>
                 <div className="mt-1 space-y-1.5 text-sm">
@@ -224,8 +223,8 @@ export default function Guide() {
                   <div className="min-w-0 text-sm">
                     <b>Dolores Washington</b>
                     <span className="mt-1 block">
-                      <span className="inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-violet-800">
-                        💎 Hidden gem · keyword filter: #20
+                      <span className="inline-flex items-center gap-1 rounded-full bg-burgundy-100 px-2 py-0.5 text-[11px] font-medium text-burgundy">
+                        <Gem size={12} /> Hidden gem · keyword filter: #20
                       </span>
                     </span>
                   </div>
@@ -249,13 +248,13 @@ export default function Guide() {
             <p>Some people also get a badge:</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
-                <b>💎 Hidden gem</b>: strong on the evidence, but a keyword filter would have buried them. Worth a look.
+                <b>Hidden gem</b>: strong on the evidence, but a keyword filter would have buried them. Worth a look.
               </li>
               <li>
-                <b>⚠ Buzzword risk</b>: lots of the right words, little proof behind them.
+                <b>Buzzword risk</b>: lots of the right words, little proof behind them.
               </li>
               <li>
-                <b>🛡 Hidden text found</b>: the file contains hidden text trying to trick the AI. Always sent to a person.
+                <b>Hidden text found</b>: the file contains hidden text trying to trick the AI. Always sent to a person.
               </li>
             </ul>
           </Step>
@@ -268,8 +267,8 @@ export default function Guide() {
               <Frame label="Inside a candidate">
                 <p className="text-sm font-medium">Production track record · 4/5</p>
                 <p className="mt-2 rounded-lg bg-paper px-3 py-2 text-sm">
-                  <mark className="rounded bg-mint px-0.5">“Closed $28 million in home loans in 2025”</mark>
-                  <span className="mt-1 block text-xs font-medium text-signal">✓ verified</span>
+                  <mark className="rounded bg-burgundy-100 px-0.5">“Closed $28 million in home loans in 2025”</mark>
+                  <span className="mt-1 flex items-center gap-1 text-xs font-medium text-signal"><Check size={12} /> verified</span>
                 </p>
                 <p className="mt-3 text-xs font-semibold text-secondary">ASK ON THE CALL</p>
                 <p className="text-sm">Which loan software have you used day to day?</p>
@@ -279,7 +278,7 @@ export default function Guide() {
             <p>Click anyone in the list. You&apos;ll see:</p>
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
-                <b>Each score with its proof</b>: the exact words from the resume. A <b>✓ verified</b> tick means we found
+                <b>Each score with its proof</b>: the exact words from the resume. A <b>verified</b> tick means we found
                 those words in the file.
               </li>
               <li>
@@ -370,8 +369,8 @@ export default function Guide() {
                 <details key={q} className="group px-5 py-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                     {q}
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wash text-signal transition duration-300 group-open:rotate-45 group-open:bg-signal group-open:text-paper" aria-hidden>
-                      +
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wash text-signal transition duration-300 group-open:rotate-45 group-open:bg-signal group-open:text-white" aria-hidden>
+                      <Plus size={14} />
                     </span>
                   </summary>
                   <p className="mt-2 text-secondary">{a}</p>
@@ -380,16 +379,16 @@ export default function Guide() {
             </div>
           </section>
 
-          <div className="on-dark relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[28px] bg-night px-7 py-9 text-paper shadow-[0_30px_80px_-30px_rgba(4,9,7,.7)] sm:px-10">
-            <div aria-hidden className="aurora -right-20 -top-32 -z-10 h-72 w-96 bg-signal/40" />
-            <div aria-hidden className="bg-grid absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_80%_at_100%_0%,#000_20%,transparent_70%)]" />
+          <div className="on-dark relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[28px] bg-black px-7 py-9 text-white sm:px-10">
+            <Silk className="absolute inset-0 -z-20" angle={-0.3} scale={1.3} />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.2))]" />
             <div>
               <h2 className="display text-3xl">
-                Ready? It takes <span className="serif-i text-mint-sheen">ten seconds.</span>
+                Ready? It takes ten seconds.
               </h2>
-              <p className="mt-1 text-fog">Open the sample job and click around. Nothing can break.</p>
+              <p className="mt-1 text-white/70">Open the sample job and click around. Nothing can break.</p>
             </div>
-            <DemoButton>Open the sample job</DemoButton>
+            <DemoButton variant="light">Open the sample job</DemoButton>
           </div>
         </div>
       </div>

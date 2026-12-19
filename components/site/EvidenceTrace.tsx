@@ -11,8 +11,8 @@ import { cx } from "@/lib/cx";
 type Key = "nmls" | "years" | "production" | "referrals" | "teaching" | "tools";
 
 const ROWS: { key: Key; kind: string; label: string; result: string; tone: "ok" | "mid" | "gap"; note: string }[] = [
-  { key: "nmls", kind: "Must-have", label: "Active NMLS license", result: "✓ Met", tone: "ok", note: "Licence number is on the resume." },
-  { key: "years", kind: "Must-have", label: "5+ years originating loans", result: "✓ Met", tone: "ok", note: "Sep 2020 to today: just over six years." },
+  { key: "nmls", kind: "Must-have", label: "Active NMLS license", result: "Met", tone: "ok", note: "Licence number is on the resume." },
+  { key: "years", kind: "Must-have", label: "5+ years originating loans", result: "Met", tone: "ok", note: "Sep 2020 to today: just over six years." },
   { key: "production", kind: "Scored 0 to 5", label: "Production track record", result: "4 / 5", tone: "ok", note: "95 and 88 buyers in two years, $28M in 2025." },
   { key: "teaching", kind: "Scored 0 to 5", label: "Explains things to borrowers", result: "5 / 5", tone: "ok", note: "Runs a monthly class, about 40 people each time." },
   { key: "referrals", kind: "Scored 0 to 5", label: "Realtor referral network", result: "3 / 5", tone: "mid", note: "30 agents named, but no share of business given." },
@@ -24,7 +24,7 @@ function M({ k, active, children }: { k: Key; active: Key | null; children: Reac
     <mark
       className={cx(
         "rounded px-0.5 text-ink transition-colors duration-300",
-        active === k ? "bg-mint shadow-[0_0_0_2px_var(--color-signal)]" : "bg-mint-soft/50",
+        active === k ? "bg-burgundy text-white" : "bg-burgundy-100",
       )}
     >
       {children}
@@ -37,8 +37,7 @@ export default function EvidenceTrace() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
-      <figure className="relative rounded-[22px] bg-paper p-6 text-ink shadow-[0_40px_100px_-30px_rgba(0,0,0,.9)] ring-1 ring-white/10 sm:p-8">
-        <span aria-hidden className="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-mint to-transparent" />
+      <figure className="relative rounded-[24px] bg-white p-6 text-ink sm:p-8">
         <figcaption className="flex flex-wrap items-center justify-between gap-2">
           <span className="label text-secondary">Her resume, as written</span>
           <span className="label rounded-full bg-ink/5 px-2.5 py-1 text-secondary">Home Loan Advisor · Mesquite, TX</span>
@@ -88,42 +87,42 @@ export default function EvidenceTrace() {
                 className={cx(
                   "relative w-full overflow-hidden rounded-2xl border px-4 py-3 text-left transition duration-300",
                   active === r.key
-                    ? "border-mint/40 bg-mint/[0.06] shadow-[0_0_30px_-10px_rgba(140,240,184,.4)]"
-                    : "border-white/[0.07] bg-white/[0.02] hover:border-white/20",
+                    ? "border-white/30 bg-white/[0.06]"
+                    : "border-white/[0.08] hover:border-white/20",
                 )}
               >
                 <span
                   aria-hidden
                   className={cx(
-                    "absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-mint transition-transform duration-300",
+                    "absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-burgundy-bright transition-transform duration-300",
                     active === r.key ? "scale-y-100" : "scale-y-0",
                   )}
                 />
                 <div className="flex items-center justify-between gap-3">
-                  <span className="label text-fog">{r.kind}</span>
+                  <span className="label text-white/45">{r.kind}</span>
                   <span
                     className={cx(
                       "label whitespace-nowrap",
-                      r.tone === "ok" && "text-mint",
-                      r.tone === "mid" && "text-amber-300",
-                      r.tone === "gap" && "text-fog",
+                      r.tone === "ok" && "text-white",
+                      r.tone === "mid" && "text-white/70",
+                      r.tone === "gap" && "text-white/45",
                     )}
                   >
                     {r.result}
                   </span>
                 </div>
                 <div className="mt-1 font-medium">{r.label}</div>
-                <div className="mt-0.5 text-sm text-fog">{r.note}</div>
+                <div className="mt-0.5 text-sm text-white/55">{r.note}</div>
               </button>
             </li>
           ))}
         </ol>
-        <div className="mt-4 rounded-2xl border border-sky-300/20 bg-gradient-to-br from-sky-300/[0.09] to-transparent p-4">
+        <div className="mt-4 rounded-2xl bg-burgundy p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">Result: Conditional</span>
-            <span className="label text-sky-200">Score 68 · call her, and ask</span>
+            <span className="label text-white/70">Score 68 · call her, and ask</span>
           </div>
-          <p className="mt-1 text-sm text-fog">
+          <p className="mt-1.5 text-sm text-white/80">
             “Which loan software have you used day to day to manage 95+ files a year?”
           </p>
         </div>

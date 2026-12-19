@@ -4,9 +4,10 @@ import { useState } from "react";
 import { weightPercentages } from "@/lib/scoring";
 import type { RoleDTO, Scorecard } from "@/lib/types";
 import { Button, Card, ErrorNote } from "./ui";
+import { ArrowRight, Cross } from "@/components/icons";
 
 const input =
-  "w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition placeholder:text-secondary/50 focus:border-signal focus:shadow-[0_0_0_3px_rgba(16,115,79,.1)]";
+  "w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition placeholder:text-secondary/50 focus:border-signal focus:shadow-[0_0_0_3px_rgba(109,0,26,.1)]";
 
 function nextId(prefix: string, ids: string[]) {
   const n = Math.max(0, ...ids.map((x) => Number(x.replace(/\D/g, "")) || 0)) + 1;
@@ -88,7 +89,7 @@ export default function ScorecardEditor({
                   onChange={(e) => set({ knockouts: card.knockouts.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)) })}
                 />
                 <Button size="sm" variant="ghost" onClick={() => set({ knockouts: card.knockouts.filter((_, j) => j !== i) })}>
-                  ✕
+                  <Cross size={14} />
                 </Button>
               </div>
             ))}
@@ -122,7 +123,7 @@ export default function ScorecardEditor({
                     onChange={(e) => set({ criteria: card.criteria.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })}
                   />
                   <Button size="sm" variant="ghost" onClick={() => set({ criteria: card.criteria.filter((_, j) => j !== i) })} disabled={card.criteria.length <= 1}>
-                    ✕
+                    <Cross size={14} />
                   </Button>
                 </div>
                 <textarea
@@ -172,7 +173,7 @@ export default function ScorecardEditor({
                   onChange={(e) => set({ niceToHaves: card.niceToHaves.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })}
                 />
                 <Button size="sm" variant="ghost" onClick={() => set({ niceToHaves: card.niceToHaves.filter((_, j) => j !== i) })}>
-                  ✕
+                  <Cross size={14} />
                 </Button>
               </div>
             ))}
@@ -224,7 +225,7 @@ export default function ScorecardEditor({
               {saved && !dirty ? "Saved ✓" : "Save changes"}
             </Button>
             <Button variant="secondary" onClick={onGoToCandidates}>
-              Go to the shortlist →
+              Go to the shortlist <ArrowRight size={14} />
             </Button>
           </div>
           <div className="mt-3">

@@ -8,7 +8,7 @@ import type { Posting, PostingInputs, RoleDTO } from "@/lib/types";
 import { Button, Card, CopyButton, ErrorNote, Pill, cx } from "./ui";
 
 const field =
-  "w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition placeholder:text-secondary/50 focus:border-signal focus:shadow-[0_0_0_3px_rgba(16,115,79,.1)]";
+  "w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition placeholder:text-secondary/50 focus:border-signal focus:shadow-[0_0_0_3px_rgba(109,0,26,.1)]";
 
 export function postingText(p: Posting) {
   const list = (xs: string[]) => xs.map((x) => `• ${x}`).join("\n");
@@ -253,7 +253,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
                           meta.name
                         )}
                       </span>
-                      <Pill className={cx(meta.cost === "free" ? "bg-mint-soft text-signal" : meta.cost === "paid" ? "bg-slate-200 text-secondary" : "bg-sky-100 text-sky-800")}>
+                      <Pill className={cx(meta.cost === "free" ? "bg-burgundy-100 text-burgundy" : meta.cost === "paid" ? "bg-black/[0.06] text-secondary" : "bg-black/[0.03] text-ink ring-1 ring-black/10")}>
                         {meta.cost}
                       </Pill>
                     </div>

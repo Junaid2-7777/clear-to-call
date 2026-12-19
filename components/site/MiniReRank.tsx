@@ -28,7 +28,7 @@ export default function MiniReRank() {
   const pos = new Map(ranked.map((r, i) => [r.name, i]));
 
   return (
-    <div className="grid gap-5 sm:grid-cols-[1fr_1.15fr] sm:items-center">
+    <div className="grid gap-6">
       <div className="space-y-4">
         {[
           { label: "Production track record", v: wp, set: setWp },
@@ -36,8 +36,8 @@ export default function MiniReRank() {
         ].map((s) => (
           <label key={s.label} className="block">
             <span className="flex items-baseline justify-between gap-2 text-[13px]">
-              <span className="text-paper/90">{s.label}</span>
-              <span className="font-mono text-[11px] tabular-nums text-mint">{Math.round((s.v / Math.max(1, wp + wc)) * 100)}%</span>
+              <span className="text-white/90">{s.label}</span>
+              <span className="font-mono text-[11px] tabular-nums text-white/60">{Math.round((s.v / Math.max(1, wp + wc)) * 100)}%</span>
             </span>
             <input
               type="range"
@@ -51,7 +51,7 @@ export default function MiniReRank() {
             />
           </label>
         ))}
-        <p className="text-xs text-fog">Drag either slider. Try putting communication first.</p>
+        <p className="text-xs text-white/45">Drag either slider. Try putting communication first.</p>
       </div>
       <div className="relative" style={{ height: PEOPLE.length * ROW }}>
         {PEOPLE.map((p) => {
@@ -61,17 +61,17 @@ export default function MiniReRank() {
             <div
               key={p.name}
               className={cx(
-                "absolute inset-x-0 flex items-center gap-3 rounded-xl px-3 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)]",
-                i === 0 ? "bg-mint/[0.08] ring-1 ring-mint/25" : "",
+                "absolute inset-x-0 flex items-center gap-2 rounded-xl px-2 transition-transform min-[400px]:gap-3 min-[400px]:px-3 duration-500 ease-[cubic-bezier(.16,1,.3,1)]",
+                i === 0 ? "bg-white/[0.07]" : "",
               )}
               style={{ transform: `translateY(${i * ROW}px)`, height: ROW - 6 }}
             >
-              <span className="w-6 font-mono text-[11px] text-fog">#{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate text-sm text-paper">{p.name}</span>
-              <span className="h-1 w-16 overflow-hidden rounded-full bg-white/[0.07]">
-                <span className="block h-full rounded-full bg-mint transition-[width] duration-500" style={{ width: `${r.score}%` }} />
+              <span className="w-5 font-mono text-[11px] text-white/40">{i + 1}</span>
+              <span className="min-w-0 flex-1 whitespace-nowrap text-[13px] text-white min-[400px]:text-sm">{p.name}</span>
+              <span className="hidden h-1 w-20 shrink-0 overflow-hidden rounded-full bg-white/[0.1] lg:block">
+                <span className="block h-full rounded-full bg-burgundy-bright transition-[width] duration-500" style={{ width: `${r.score}%` }} />
               </span>
-              <span className="w-7 text-right font-mono text-xs tabular-nums text-paper">{r.score}</span>
+              <span className="w-7 text-right font-mono text-xs tabular-nums text-white">{r.score}</span>
             </div>
           );
         })}

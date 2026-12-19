@@ -10,6 +10,7 @@ import type {
 } from "@/lib/types";
 import { weightPercentages } from "@/lib/scoring";
 import { Button, cx } from "./ui";
+import { ArrowRight, Spark } from "@/components/icons";
 
 function applySuggestion(card: Scorecard, s: InsightSuggestion): Scorecard {
   switch (s.kind) {
@@ -178,7 +179,7 @@ export default function InsightsBanner({
       <div className="lift flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-rule/80 bg-white px-5 py-4">
         <div className="min-w-0 text-sm">
           <p className="flex items-center gap-2 font-semibold">
-            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-wash text-xs text-signal">✦</span>
+            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-wash text-signal"><Spark size={13} /></span>
             Second opinion on the whole pile
           </p>
           <p className="text-secondary">
@@ -202,7 +203,7 @@ export default function InsightsBanner({
   const pending = ins.suggestions.filter((sg) => !isApplied(card, sg)).length;
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-signal/20 bg-gradient-to-br from-wash via-wash/60 to-white">
+    <div className="overflow-hidden rounded-[20px] border border-burgundy-200 bg-burgundy-50">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -211,7 +212,7 @@ export default function InsightsBanner({
       >
         <div className="min-w-0">
           <p className="label flex items-center gap-2 text-signal">
-            <span aria-hidden>✦</span> What the AI noticed across everyone
+            <Spark size={13} /> What the AI noticed across everyone
           </p>
           <h3 className="mt-1 font-semibold leading-snug">{name(ins.headline)}</h3>
         </div>
@@ -226,9 +227,7 @@ export default function InsightsBanner({
             <ul className="mt-3 space-y-1.5 text-sm">
               {ins.gaps.map((g, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="text-signal" aria-hidden>
-                    →
-                  </span>
+                  <ArrowRight size={14} className="mt-[3px] text-signal" />
                   {name(g)}
                 </li>
               ))}

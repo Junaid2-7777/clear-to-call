@@ -6,6 +6,7 @@ import type { Evidence, Scorecard } from "@/lib/types";
 import { Badges, displayName } from "./Shortlist";
 import { Button, CopyButton, Kicker, Pill, ScoreRing, TierChip, cx } from "./ui";
 import OutreachBox from "./OutreachBox";
+import { Alert, Check, Cross } from "@/components/icons";
 
 const FLAG_LABEL: Record<string, string> = {
   employment_gap: "Employment gap",
@@ -91,13 +92,14 @@ function Quote({ e, onClick }: { e: Evidence; onClick: () => void }) {
       onClick={onClick}
       className={cx(
         "block w-full rounded-lg border-l-2 px-3 py-2 text-left text-[13px] leading-snug transition hover:translate-x-0.5",
-        e.verified === "none" ? "border-orange-400 bg-orange-50/60 hover:bg-orange-50" : "border-signal/60 bg-mint-soft/30 hover:bg-mint-soft/60",
+        e.verified === "none" ? "border-amber-500 bg-amber-50/60 hover:bg-amber-50" : "border-burgundy/60 bg-burgundy-50 hover:bg-burgundy-100",
       )}
       title={e.verified === "none" ? "Not found in the resume: this quote doesn't count as evidence." : "Found in the resume."}
     >
       <span className="text-secondary">“{e.quote}”</span>{" "}
-      <span className={cx("whitespace-nowrap text-[11px] font-medium", e.verified === "none" ? "text-orange-700" : "text-signal")}>
-        {e.verified === "exact" ? "✓ verified" : e.verified === "near" ? "✓ near match" : "⚠ not found in resume"}
+      <span className={cx("inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium", e.verified === "none" ? "text-amber-800" : "text-signal")}>
+        {e.verified === "none" ? <Alert size={12} /> : <Check size={12} />}
+        {e.verified === "exact" ? "verified" : e.verified === "near" ? "near match" : "not found in resume"}
       </span>
     </button>
   );
@@ -175,7 +177,7 @@ export default function CandidateDrawer({
                 <Badges r={ranked} />
               </div>
               <p className="text-sm text-secondary mt-0.5">{s.summary}</p>
-              {result.capReason && <p className="text-xs text-amber-700 mt-0.5">⚠ {result.capReason}</p>}
+              {result.capReason && <p className="mt-0.5 flex items-start gap-1 text-xs text-amber-800"><Alert size={12} className="mt-0.5" /> {result.capReason}</p>}
               <p className="text-xs text-secondary/70 mt-0.5">
                 Rank #{ranked.rank} of {total} · keyword ATS would rank #{ranked.keywordRank} · {c.fileName}
                 {!blind && c.profile?.totalYearsExperience != null && ` · ~${c.profile.totalYearsExperience} yrs experience`}
@@ -189,7 +191,7 @@ export default function CandidateDrawer({
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-secondary transition hover:bg-ink/5 hover:text-ink"
             aria-label="Close (Esc)"
           >
-            ✕
+            <Cross size={14} />
           </button>
         </div>
 
@@ -228,10 +230,10 @@ export default function CandidateDrawer({
                           <span
                             className={cx(
                               "grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px]",
-                              status === "met" ? "bg-mint-soft text-signal" : status === "not_met" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700",
+                              status === "met" ? "bg-burgundy text-white" : status === "not_met" ? "bg-ink text-white" : "bg-amber-100 text-amber-800",
                             )}
                           >
-                            {status === "met" ? "✓" : status === "not_met" ? "✗" : "?"}
+                            {status === "met" ? <Check size={12} /> : status === "not_met" ? <Cross size={12} /> : "?"}
                           </span>
                           {k.label}
                         </div>
@@ -271,7 +273,7 @@ export default function CandidateDrawer({
                         </span>
                       </div>
                       {sc.capped && (
-                        <p className="mt-1 text-xs text-orange-700">
+                        <p className="mt-1 text-xs text-amber-800">
                           Model said {sc.raw}/5, capped at {sc.effective} because none of its quotes were found in the resume.
                         </p>
                       )}
@@ -297,7 +299,7 @@ export default function CandidateDrawer({
               </div>
               <ol className="mt-3 space-y-2.5">
                 {s.conditions.map((q, i) => (
-                  <li key={i} className="rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-4">
+                  <li key={i} className="rounded-2xl border border-burgundy-200 bg-burgundy-50 p-4">
                     <p className="text-sm font-medium">
                       {i + 1}. {q.question}
                     </p>

@@ -4,6 +4,7 @@ import type { Ranked } from "@/lib/scoring";
 import { TIER_BLURB, TIER_LABEL, TIER_ORDER } from "@/lib/scoring";
 import type { CandidateDTO } from "@/lib/types";
 import { Pill, ScoreRing, TIER_STYLE, TierChip, cx } from "./ui";
+import { Alert, ArrowRight, Cross, Gem, Shield } from "@/components/icons";
 
 export function displayName(c: CandidateDTO, rank: number, blind: boolean) {
   if (blind || !c.profile?.name) return `Candidate ${String(rank).padStart(2, "0")}`;
@@ -14,18 +15,18 @@ export function Badges({ r }: { r: Ranked }) {
   return (
     <>
       {r.badges.includes("hidden_gem") && (
-        <Pill className="bg-violet-100 text-violet-800 ring-1 ring-violet-600/10" title={`Strong on the evidence, but a keyword filter would have ranked them #${r.keywordRank}. Easy to miss.`}>
-          💎 Hidden gem · keyword filter: #{r.keywordRank}
+        <Pill className="bg-burgundy-100 text-burgundy ring-1 ring-burgundy/10" title={`Strong on the evidence, but a keyword filter would have ranked them #${r.keywordRank}. Easy to miss.`}>
+          <Gem size={12} /> Hidden gem · keyword filter: #{r.keywordRank}
         </Pill>
       )}
       {r.badges.includes("buzzword_risk") && (
-        <Pill className="bg-orange-100 text-orange-800 ring-1 ring-orange-600/10" title="Lots of the right buzzwords, but little proof behind them. Check carefully.">
-          ⚠ Buzzword risk
+        <Pill className="bg-amber-50 text-amber-900 ring-1 ring-amber-700/15" title="Lots of the right buzzwords, but little proof behind them. Check carefully.">
+          <Alert size={12} /> Buzzword risk
         </Pill>
       )}
       {r.badges.includes("suspicious") && (
-        <Pill className="bg-rose-100 text-rose-800 ring-1 ring-rose-600/10" title="Hidden text was found in this resume trying to influence the AI (for example invisible “rank me first”). Sent to a person to review.">
-          🛡 Hidden text found
+        <Pill className="bg-black text-white" title="Hidden text was found in this resume trying to influence the AI (for example invisible “rank me first”). Sent to a person to review.">
+          <Shield size={12} /> Hidden text found
         </Pill>
       )}
     </>
@@ -127,14 +128,14 @@ export default function Shortlist({
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="font-semibold">{displayName(c, r.rank, blind)}</span>
                           {!blind && c.profile?.currentTitle && (
-                            <span className="truncate text-xs text-secondary">{c.profile.currentTitle}</span>
+                            <span className="text-xs text-secondary">{c.profile.currentTitle}</span>
                           )}
                           <Badges r={r} />
                         </div>
-                        <p className="mt-1 line-clamp-2 text-sm leading-snug text-secondary">{s.summary}</p>
+                        <p className="text-pretty mt-1 text-sm leading-snug text-secondary">{s.summary}</p>
                         {failed > 0 && (
-                          <p className="mt-1 text-xs text-rose-700">
-                            ✗ Missing must-have:{" "}
+                          <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-ink">
+                            <Cross size={12} /> Missing must-have:{" "}
                             {s.knockouts
                               .filter((k) => k.status === "not_met")
                               .map((k) => k.note)
@@ -155,7 +156,7 @@ export default function Shortlist({
                         <span>
                           {s.conditions.length} question{s.conditions.length === 1 ? "" : "s"} to ask
                         </span>
-                        <span className="font-medium text-signal opacity-0 transition group-hover:opacity-100">Open →</span>
+                        <span className="inline-flex items-center gap-1 font-medium text-signal opacity-0 transition group-hover:opacity-100">Open <ArrowRight size={13} /></span>
                       </div>
                     </button>
                   </li>
@@ -172,8 +173,8 @@ export default function Shortlist({
           <ul className="space-y-2">
             {errors.map((c) => (
               <li key={c._id} className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 px-4 py-2.5 text-sm">
-                <span className="min-w-0 truncate">
-                  <b>{c.fileName}</b> <span className="text-rose-700">· {c.error}</span>
+                <span className="min-w-0 break-words">
+                  <b className="break-all">{c.fileName}</b> <span className="text-rose-700">· {c.error}</span>
                 </span>
                 <button type="button" onClick={() => onRemove(c._id)} className="shrink-0 text-xs text-secondary hover:text-rose-700">
                   Remove

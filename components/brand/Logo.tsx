@@ -2,7 +2,7 @@
  * Clear to Call identity.
  *
  * The mark is a phone handset with a tick where the "ringing" waves usually sit: a call that has been
- * cleared. It borrows the mortgage phrase "clear to close". Night badge, Paper handset, Clear Mint tick.
+ * cleared. It borrows the mortgage phrase "clear to close". Black badge, white handset, burgundy tick.
  * The same geometry is used for the favicon (app/icon.svg) and the social card.
  */
 
@@ -14,12 +14,14 @@ export const HANDSET_PATH =
 export const TICK_PATH = "M13.6 5.9l2.6 2.6L21.4 3.3";
 
 export const BRAND = {
-  night: "#06100C",
-  ink: "#0E1B16",
-  paper: "#F5F3EC",
-  signal: "#10734F",
-  mint: "#8CF0B8",
-  wash: "#E3F1E9",
+  night: "#000000",
+  ink: "#0C0C0C",
+  paper: "#FFFFFF",
+  /** Burgundy: the accent on light surfaces. */
+  signal: "#6D001A",
+  /** Bright burgundy: the accent on black (3.6:1). */
+  accent: "#C21F45",
+  wash: "#FBF3F5",
 };
 
 /** The standalone mark. `badge` draws the Night rounded square behind it (app icon style). */
@@ -36,7 +38,7 @@ export function Mark({
   className?: string;
 }) {
   const handset = badge || tone === "dark" ? BRAND.paper : BRAND.ink;
-  const tick = badge || tone === "dark" ? BRAND.mint : BRAND.signal;
+  const tick = badge || tone === "dark" ? BRAND.accent : BRAND.signal;
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
       {badge && <rect width="32" height="32" rx="8" fill={BRAND.night} />}
@@ -55,7 +57,7 @@ export function Logo({ tone = "dark", size = 30, className }: { tone?: "dark" | 
       <Mark size={size} badge={tone === "light"} tone={tone} />
       <span
         className={cx(
-          "font-display text-[1.15rem] font-semibold tracking-[-0.02em] leading-none",
+          "font-display text-[1.1rem] font-semibold leading-tight tracking-[-0.02em]",
           tone === "dark" ? "text-paper" : "text-ink",
         )}
       >

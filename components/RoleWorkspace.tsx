@@ -217,8 +217,8 @@ export default function RoleWorkspace({ id }: { id: string }) {
               tabIndex={tab === t.key ? 0 : -1}
               onClick={() => setTab(t.key)}
               className={cx(
-                "flex-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition sm:flex-none sm:px-4",
-                tab === t.key ? "bg-ink text-paper shadow-[0_4px_12px_-4px_rgba(14,27,22,.5)]" : "text-secondary hover:text-ink",
+                "flex-1 rounded-full px-2.5 py-2 text-[13px] font-medium leading-tight transition min-[400px]:whitespace-nowrap sm:flex-none sm:px-4 sm:text-sm",
+                tab === t.key ? "bg-ink text-paper shadow-[0_4px_12px_-4px_rgba(0,0,0,.45)]" : "text-secondary hover:text-ink",
               )}
             >
               {t.label}
@@ -275,16 +275,16 @@ export default function RoleWorkspace({ id }: { id: string }) {
               </div>
             )}
             {rescreening && (
-              <div className="row-in rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-white px-4 py-3 text-sm">
+              <div className="row-in rounded-2xl border border-burgundy-200 bg-burgundy-50 px-4 py-3 text-sm">
                 <div className="flex items-center gap-3">
-                  <Spinner className="text-sky-600" /> Re-screening against the new scorecard…
-                  <span className="ml-auto font-mono text-xs tabular-nums text-sky-800">
+                  <Spinner className="text-burgundy" /> Re-screening against the new scorecard…
+                  <span className="ml-auto font-mono text-xs tabular-nums text-burgundy">
                     {rescreening.done}/{rescreening.total}
                   </span>
                 </div>
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-sky-100">
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-burgundy-100">
                   <div
-                    className="h-full rounded-full bg-sky-500 transition-[width] duration-500"
+                    className="h-full rounded-full bg-burgundy transition-[width] duration-500"
                     style={{ width: `${(rescreening.done / Math.max(1, rescreening.total)) * 100}%` }}
                   />
                 </div>

@@ -1,56 +1,67 @@
 @import "tailwindcss";
 
 /*
- * Clear to Call design system.
+ * Clear to Call design system: Black, Burgundy, White.
  *
- * Night and Paper anchor the identity. Clear Mint is the one accent on dark surfaces (verified evidence,
- * primary actions); Signal Green does the same job on light surfaces. Depth on dark comes from layered
- * surfaces (night → night-2 → night-3), hairline borders that are brighter at the top, a faint grid,
- * film grain and a slow aurora. Type: Mona Sans (wide, tight) for display, Instrument Serif italic for
- * the single emphasised phrase, Geist Mono for micro-labels.
+ * Black (#000) and White carry almost everything. Burgundy (#6D001A) is the single accent: primary
+ * actions, the "Clear to Call" tier, verified evidence. On black, marks that must stand out use the
+ * brighter burgundy (#C21F45, 3.6:1 against black); text on black stays white or grey. Depth comes from
+ * silk (components/site/Silk.tsx), not from grids or glows. Type is one family, Mona Sans, with Geist Mono
+ * for small labels and numbers.
  *
- * Contrast: Ink on Paper 16.1:1 · Paper on Signal 5.9:1 · Ink on Mint 12.6:1 · Fog on Night 8.9:1.
+ * Contrast: Ink on Paper 18.5:1 · White on Burgundy 13.4:1 · Burgundy on White 13.4:1 ·
+ * Secondary on Paper 6.5:1 · Fog on Black 7.6:1.
+ *
+ * The older token names (signal, mint, wash, night, paper…) are kept as aliases so the product
+ * components keep working; they now point at the burgundy / neutral scale.
  */
 @theme inline {
   --font-sans: var(--font-mona), system-ui, sans-serif;
   --font-display: var(--font-mona), system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --color-night: #040907;
-  --color-night-2: #08120e;
-  --color-night-3: #0d1a15;
-  --color-ink: #0e1b16;
-  --color-paper: #f5f3ec;
-  --color-paper-2: #efece3;
-  --color-signal: #10734f;
-  --color-signal-dark: #0b5a3d;
-  --color-mint: #8cf0b8;
-  --color-mint-2: #b8f7d3;
-  --color-mint-soft: #c9f6dc;
-  --color-aqua: #5ee6d0;
-  --color-wash: #e3f1e9;
-  --color-secondary: #4e5b55;
-  --color-rule: #dce0dc;
-  --color-fog: #a8b5ae;
+  /* Palette */
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-burgundy: #6d001a;
+  --color-burgundy-dark: #4d0012;
+  --color-burgundy-bright: #c21f45;
+  --color-burgundy-200: #e8c4cd;
+  --color-burgundy-100: #f4e2e6;
+  --color-burgundy-50: #fbf3f5;
 
-  /* Aliases used across the app components. */
-  --color-brand: #10734f;
-  --color-brand-dark: #0b5a3d;
-  --color-brand-soft: #e3f1e9;
+  /* Neutrals */
+  --color-night: #000000;
+  --color-night-2: #0b0b0b;
+  --color-night-3: #161616;
+  --color-ink: #0c0c0c;
+  --color-paper: #f7f6f4;
+  --color-secondary: #5e5a57;
+  --color-rule: #e6e2df;
+  --color-fog: #9c9895;
+
+  /* Aliases (product components) */
+  --color-signal: #6d001a;
+  --color-signal-dark: #4d0012;
+  --color-mint: #e8c4cd;
+  --color-mint-soft: #f4e2e6;
+  --color-wash: #fbf3f5;
+  --color-brand: #6d001a;
+  --color-brand-dark: #4d0012;
+  --color-brand-soft: #fbf3f5;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-aurora: aurora 18s ease-in-out infinite alternate;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-expo) infinite;
 }
 
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+  background: var(--color-paper);
+}
+html:has(.site-dark) {
+  color-scheme: dark;
+  background: #000;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -66,34 +77,76 @@ body {
 }
 
 ::selection {
-  background: var(--color-mint);
-  color: var(--color-ink);
+  background: var(--color-burgundy);
+  color: #fff;
+}
+
+/* ---------- Scrollbars ---------- */
+/* A slim rounded thumb that floats in a transparent track: grey on light pages, burgundy on black. */
+html {
+  --sb-thumb: #cdc7c3;
+  --sb-thumb-hover: var(--color-burgundy);
+}
+html:has(.site-dark),
+.on-dark {
+  --sb-thumb: #4a0a19;
+  --sb-thumb-hover: var(--color-burgundy-bright);
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--sb-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sb-thumb-hover);
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+/* Inner scroll areas (drawer, resume): a slimmer thumb. */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  border-width: 2px;
+}
+/* Firefox has no ::-webkit-scrollbar; give it the same colours. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) transparent;
+  }
 }
 
 /* ---------- Type ---------- */
 
-/* Display type: Mona Sans, slightly wide, tight tracking. */
 .display {
   font-family: var(--font-display);
-  font-stretch: 112%;
-  font-weight: 560;
-  letter-spacing: -0.04em;
-  line-height: 0.96;
+  font-stretch: 104%;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  /* Line height stays above 1 so descenders and accents never clip. */
+  line-height: 1.02;
   text-wrap: balance;
+  padding-bottom: 0.04em;
 }
-/* The one emphasised phrase in a headline. */
-.serif-i {
-  font-family: var(--font-instrument), ui-serif, Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-stretch: 100%;
-  letter-spacing: -0.01em;
-}
-/* Small uppercase mono labels for statuses, steps and sources. */
 .label {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .text-balance {
@@ -103,176 +156,63 @@ body {
   text-wrap: pretty;
 }
 
-/* Headline gradient on dark: paper fading to fog toward the bottom. */
-.text-sheen {
-  background: linear-gradient(180deg, #ffffff 10%, #f5f3ec 45%, #9fb2a8 110%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.text-mint-sheen {
-  background: linear-gradient(100deg, var(--color-mint) 0%, var(--color-aqua) 55%, var(--color-mint-2) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 /* ---------- Focus ---------- */
 
 :focus-visible {
-  outline: 2px solid var(--color-signal);
+  outline: 2px solid var(--color-burgundy);
   outline-offset: 2px;
 }
 .on-dark :focus-visible {
-  outline-color: var(--color-mint);
+  outline-color: #fff;
 }
 
-/* ---------- Dark-surface atmosphere ---------- */
+/* ---------- Surfaces ---------- */
 
-/* Faint 64px grid that fades out from the top centre. */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
-}
-/* Dot grid for light surfaces. */
+/* Subtle dot texture for light pages. */
 .bg-dots {
-  background-image: radial-gradient(rgb(14 27 22 / 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(12 12 12 / 0.07) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
-/* Film grain over the whole marketing page. */
-.grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.055;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Slow-moving green aurora (blurred blobs). */
-.aurora {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(80px);
-  animation: var(--animate-aurora);
-  will-change: transform;
-}
-
-/* Hairline gradient border: bright at the top, fading down. Set --surface for the fill. */
-.edge {
-  --surface: var(--color-night-2);
-  border: 1px solid transparent;
+/* Fallback silk (no WebGL, or before the canvas paints): soft burgundy folds in CSS. */
+.silk-fallback {
   background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 40%, rgb(255 255 255 / 0.06)) border-box;
+    radial-gradient(120% 80% at 80% 10%, rgb(194 31 69 / 0.55), transparent 55%),
+    radial-gradient(90% 70% at 20% 90%, rgb(109 0 26 / 0.85), transparent 60%),
+    linear-gradient(160deg, #2a0009, #6d001a 45%, #1a0006 80%);
 }
-.edge-mint {
-  --surface: var(--color-night-2);
-  border: 1px solid transparent;
+.silk-fallback-light {
   background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(160deg, rgb(140 240 184 / 0.6), rgb(140 240 184 / 0.05) 45%, rgb(94 230 208 / 0.35)) border-box;
+    radial-gradient(120% 80% at 80% 10%, #ffffff, transparent 55%),
+    radial-gradient(90% 70% at 20% 90%, #d9d6d3, transparent 60%),
+    linear-gradient(160deg, #eeeceb, #ffffff 45%, #dcd9d6 80%);
 }
 
-/* Cursor spotlight on cards (components/site/Spotlight.tsx sets --mx/--my). */
-.spot {
-  position: relative;
-  isolation: isolate;
+/* Primary button: solid burgundy, white text. */
+.btn-primary {
+  background: var(--color-burgundy);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
-.spot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(140 240 184 / 0.09), transparent 45%);
-}
-.spot:hover::before {
-  opacity: 1;
+.btn-primary:hover {
+  background: #84001f;
 }
 
-/* Beam travelling along a line. */
-.beam {
-  /* position comes from the element's own utilities (absolute/relative) */
-  overflow: hidden;
-}
-.beam::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, var(--color-mint), transparent);
-  transform: translateX(-100%);
-  animation: beam 3.2s var(--ease-out-expo) infinite;
-}
-
-/* Mint call-to-action with a sheen that sweeps on hover. */
-.btn-mint {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #a5f6c8, var(--color-mint));
-  color: var(--color-ink);
+/* Elevation for light cards. */
+.lift {
   box-shadow:
-    0 0 0 1px rgb(140 240 184 / 0.4),
-    0 10px 40px -10px rgb(140 240 184 / 0.55),
-    inset 0 1px 0 rgb(255 255 255 / 0.6);
-}
-.btn-mint::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.8s var(--ease-out-expo);
-}
-.btn-mint:hover::after {
-  transform: translateX(120%);
-}
-.btn-mint:hover {
-  box-shadow:
-    0 0 0 1px rgb(140 240 184 / 0.6),
-    0 14px 50px -10px rgb(140 240 184 / 0.75),
-    inset 0 1px 0 rgb(255 255 255 / 0.6);
-}
-
-/* Product window in the hero: tilted back, flattens as it scrolls into view. */
-.tilt {
-  transform: perspective(1800px) rotateX(18deg) scale(0.94);
-  transform-origin: 50% 0%;
-  transition: transform 1.2s var(--ease-out-expo);
-}
-@supports (animation-timeline: view()) {
-  .tilt {
-    transition: none;
-    animation: untilt linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 45%;
-  }
-}
-
-/* Marquee: children duplicated once; the track slides by half its width. */
-.marquee {
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: var(--animate-marquee);
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
+    0 1px 0 rgb(12 12 12 / 0.03),
+    0 1px 2px rgb(12 12 12 / 0.04),
+    0 12px 32px -18px rgb(12 12 12 / 0.2);
 }
 
 /* ---------- Evidence highlights ---------- */
 
 mark.evidence {
-  background: var(--color-mint-soft);
+  background: var(--color-burgundy-100);
   color: inherit;
   border-radius: 3px;
   padding: 0 2px;
@@ -281,88 +221,66 @@ mark.evidence {
     box-shadow 0.3s ease;
 }
 mark.evidence.active {
-  background: var(--color-mint);
-  box-shadow: 0 0 0 2px var(--color-signal);
+  background: var(--color-burgundy-200);
+  box-shadow: 0 0 0 2px var(--color-burgundy);
 }
 
 /* ---------- Product controls ---------- */
 
-.scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(14 27 22 / 0.18) transparent;
-}
-
 /* Range slider: filled track up to the thumb (set --fill as a percentage). */
 .range {
   --fill: 50%;
+  --range-on: var(--color-burgundy);
+  --range-off: rgb(12 12 12 / 0.1);
+  --range-thumb: #fff;
   appearance: none;
   -webkit-appearance: none;
   height: 22px;
   background: transparent;
   cursor: pointer;
 }
+.range-dark {
+  --range-on: var(--color-burgundy-bright);
+  --range-off: rgb(255 255 255 / 0.14);
+  --range-thumb: #fff;
+}
 .range::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 4px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, var(--color-signal) var(--fill), rgb(14 27 22 / 0.09) var(--fill));
+  background: linear-gradient(90deg, var(--range-on) var(--fill), var(--range-off) var(--fill));
 }
 .range::-moz-range-track {
-  height: 6px;
+  height: 4px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, var(--color-signal) var(--fill), rgb(14 27 22 / 0.09) var(--fill));
+  background: linear-gradient(90deg, var(--range-on) var(--fill), var(--range-off) var(--fill));
 }
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  margin-top: -6px;
+  margin-top: -7px;
   height: 18px;
   width: 18px;
   border-radius: 9999px;
-  background: #fff;
-  border: 2px solid var(--color-signal);
-  box-shadow: 0 2px 6px rgb(14 27 22 / 0.2);
+  background: var(--range-thumb);
+  border: 2px solid var(--range-on);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
   transition: transform 0.2s var(--ease-spring);
 }
 .range::-moz-range-thumb {
   height: 14px;
   width: 14px;
   border-radius: 9999px;
-  background: #fff;
-  border: 2px solid var(--color-signal);
-  box-shadow: 0 2px 6px rgb(14 27 22 / 0.2);
+  background: var(--range-thumb);
+  border: 2px solid var(--range-on);
 }
 .range:hover::-webkit-slider-thumb,
 .range:focus-visible::-webkit-slider-thumb {
-  transform: scale(1.18);
+  transform: scale(1.15);
 }
 .range:focus-visible {
   outline: none;
 }
 .range:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px rgb(16 115 79 / 0.25);
-}
-
-.range-dark::-webkit-slider-runnable-track {
-  background: linear-gradient(90deg, var(--color-mint) var(--fill), rgb(255 255 255 / 0.08) var(--fill));
-}
-.range-dark::-moz-range-track {
-  background: linear-gradient(90deg, var(--color-mint) var(--fill), rgb(255 255 255 / 0.08) var(--fill));
-}
-.range-dark::-webkit-slider-thumb {
-  background: var(--color-paper);
-  border-color: var(--color-mint);
-  box-shadow: 0 0 0 4px rgb(140 240 184 / 0.15);
-}
-.range-dark::-moz-range-thumb {
-  background: var(--color-paper);
-  border-color: var(--color-mint);
-}
-
-/* Elevation for light cards. */
-.lift {
-  box-shadow:
-    0 1px 0 rgb(14 27 22 / 0.03),
-    0 1px 2px rgb(14 27 22 / 0.04),
-    0 12px 32px -18px rgb(14 27 22 / 0.22);
+  box-shadow: 0 0 0 4px rgb(109 0 26 / 0.25);
 }
 
 /* ---------- Motion ---------- */
@@ -394,9 +312,8 @@ mark.evidence.active {
 }
 @keyframes rise {
   from {
-    transform: translateY(14px);
+    transform: translateY(16px);
     opacity: 0;
-    filter: blur(6px);
   }
 }
 .anim-fade {
@@ -406,98 +323,31 @@ mark.evidence.active {
   animation: slide-in-right 0.5s var(--ease-out-expo) both;
 }
 .anim-rise {
-  animation: rise 0.9s var(--ease-out-expo) both;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes aurora {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(6%, -4%, 0) scale(1.12);
-  }
-  100% {
-    transform: translate3d(-5%, 5%, 0) scale(0.95);
-  }
-}
-@keyframes float {
-  50% {
-    transform: translateY(-8px);
-  }
-}
-@keyframes beam {
-  60%,
-  100% {
-    transform: translateX(100%);
-  }
-}
-@keyframes untilt {
-  from {
-    transform: perspective(1800px) rotateX(18deg) scale(0.94);
-  }
-  to {
-    transform: perspective(1800px) rotateX(0deg) scale(1);
-  }
-}
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgb(140 240 184 / 0.55);
-  }
-  80%,
-  100% {
-    box-shadow: 0 0 0 10px rgb(140 240 184 / 0);
-  }
-}
-@keyframes scan {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(400%);
-  }
-}
-.scanline {
-  animation: scan 2.6s linear infinite;
+  animation: rise 1s var(--ease-out-expo) both;
 }
 
 /* Scroll reveal (components/site/Reveal.tsx adds .is-in). */
 .reveal {
   opacity: 0;
-  transform: translateY(22px);
-  filter: blur(6px);
+  transform: translateY(20px);
   transition:
     opacity 0.9s var(--ease-out-expo),
-    transform 0.9s var(--ease-out-expo),
-    filter 0.9s var(--ease-out-expo);
+    transform 0.9s var(--ease-out-expo);
 }
 .reveal.is-in {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
     transform: none;
-    filter: none;
     transition: none;
   }
-  .tilt {
-    animation: none;
-    transform: none;
-  }
-  .aurora,
-  .marquee-track,
-  .beam::after,
-  .scanline,
   .anim-rise,
-  .anim-drawer {
+  .anim-drawer,
+  .row-in {
     animation: none;
   }
 }

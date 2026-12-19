@@ -5,6 +5,7 @@ import type { Tier } from "@/lib/types";
 import { TIER_LABEL } from "@/lib/scoring";
 
 import { cx } from "@/lib/cx";
+import { Alert } from "@/components/icons";
 export { cx };
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -24,8 +25,8 @@ export function Button({ variant = "primary", size = "md", loading, className, c
         "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
         size === "sm" ? "h-9 px-4 text-sm" : "h-11 px-5 text-sm",
         variant === "primary" &&
-          "bg-gradient-to-b from-[#138a5f] to-signal text-paper shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-8px_rgba(16,115,79,.8)] hover:to-signal-dark hover:from-signal",
-        variant === "secondary" && "border border-rule bg-white text-ink shadow-[0_1px_2px_rgba(14,27,22,.05)] hover:border-signal/40 hover:text-signal",
+          "btn-primary",
+        variant === "secondary" && "border border-rule bg-white text-ink shadow-[0_1px_2px_rgba(12,12,12,.05)] hover:border-signal/40 hover:text-signal",
         variant === "ghost" && "text-secondary hover:bg-ink/5 hover:text-ink",
         variant === "danger" && "text-rose-700 hover:bg-rose-50",
         variant === "dark" && "bg-ink text-paper hover:bg-night",
@@ -58,43 +59,43 @@ export function Kicker({ children, className }: { children: ReactNode; className
 
 export const TIER_STYLE: Record<Tier, { chip: string; bar: string; ring: string; dot: string; stroke: string; tint: string }> = {
   clear: {
-    chip: "bg-mint-soft text-signal-dark ring-1 ring-signal/15",
-    bar: "bg-signal",
-    ring: "border-signal/25",
-    dot: "bg-signal",
-    stroke: "#10734F",
-    tint: "from-mint-soft/70",
+    chip: "bg-burgundy text-white",
+    bar: "bg-burgundy",
+    ring: "border-burgundy/25",
+    dot: "bg-burgundy",
+    stroke: "#6D001A",
+    tint: "from-burgundy-100/80",
   },
   conditional: {
-    chip: "bg-sky-100 text-sky-800 ring-1 ring-sky-600/10",
-    bar: "bg-sky-500",
-    ring: "border-sky-200",
-    dot: "bg-sky-500",
-    stroke: "#0284c7",
-    tint: "from-sky-100/70",
+    chip: "bg-burgundy-100 text-burgundy ring-1 ring-burgundy/10",
+    bar: "bg-[#B8566E]",
+    ring: "border-burgundy-200",
+    dot: "bg-[#B8566E]",
+    stroke: "#B8566E",
+    tint: "from-burgundy-50",
   },
   refer: {
-    chip: "bg-amber-100 text-amber-800 ring-1 ring-amber-600/10",
-    bar: "bg-amber-400",
-    ring: "border-amber-200",
-    dot: "bg-amber-500",
-    stroke: "#d97706",
-    tint: "from-amber-100/70",
+    chip: "bg-black/[0.07] text-ink ring-1 ring-black/[0.06]",
+    bar: "bg-[#8F8A86]",
+    ring: "border-black/10",
+    dot: "bg-[#6E6A67]",
+    stroke: "#8F8A86",
+    tint: "from-black/[0.05]",
   },
   declined: {
-    chip: "bg-slate-100 text-secondary ring-1 ring-slate-400/20",
-    bar: "bg-slate-300",
+    chip: "bg-black/[0.03] text-secondary ring-1 ring-black/[0.06]",
+    bar: "bg-[#CFCAC6]",
     ring: "border-rule",
-    dot: "bg-slate-400",
-    stroke: "#94a3b8",
-    tint: "from-slate-100/80",
+    dot: "bg-[#B5B0AC]",
+    stroke: "#CFCAC6",
+    tint: "from-black/[0.025]",
   },
 };
 
 export function TierChip({ tier, className }: { tier: Tier; className?: string }) {
   return (
     <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", TIER_STYLE[tier].chip, className)}>
-      <span className={cx("h-1.5 w-1.5 rounded-full", TIER_STYLE[tier].dot)} />
+      <span className={cx("h-1.5 w-1.5 rounded-full", tier === "clear" ? "bg-white" : TIER_STYLE[tier].dot)} />
       {TIER_LABEL[tier]}
     </span>
   );
@@ -102,7 +103,7 @@ export function TierChip({ tier, className }: { tier: Tier; className?: string }
 
 export function Pill({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium", className)}>
+    <span title={title} className={cx("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium leading-tight", className)}>
       {children}
     </span>
   );
@@ -170,7 +171,7 @@ export function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
   return (
     <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
-      <span aria-hidden className="mt-px">⚠</span>
+      <Alert size={15} className="mt-0.5" />
       <span>{message}</span>
     </div>
   );

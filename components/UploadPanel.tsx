@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { cx, Spinner } from "./ui";
+import { Cross } from "@/components/icons";
 
 export type UploadItem = { key: string; fileName: string; step: string; error?: string };
 
@@ -111,7 +112,7 @@ export default function UploadPanel({
         <p role="status" className="flex items-start justify-between gap-3 rounded-xl bg-amber-50 px-3.5 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
           <span>{notice}</span>
           <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="text-amber-900/60 hover:text-amber-900">
-            ✕
+            <Cross size={14} />
           </button>
         </p>
       )}
@@ -123,13 +124,13 @@ export default function UploadPanel({
             return (
               <li key={u.key} className="row-in px-4 py-3">
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="truncate font-medium">{u.fileName}</span>
+                  <span className="min-w-0 break-all font-medium">{u.fileName}</span>
                   <span className={cx("flex items-center gap-2 shrink-0 text-xs", u.step === "error" ? "text-rose-600" : "text-secondary")}>
                     {u.step !== "error" && u.step !== "queued" && <Spinner className="h-3 w-3" />}
                     {STEP_LABEL[u.step] ?? u.step}
                     {u.step === "error" && (
                       <button type="button" onClick={() => onDismiss(u.key)} aria-label={`Dismiss ${u.fileName}`} className="text-secondary/70 hover:text-secondary">
-                        ✕
+                        <Cross size={14} />
                       </button>
                     )}
                   </span>
