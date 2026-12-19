@@ -3,11 +3,19 @@ import { Rate } from "./models";
 export const json = (data: unknown, status = 200) => Response.json(data, { status });
 export const fail = (message: string, status = 400) => Response.json({ error: message }, { status });
 
-/** Turn thrown errors into a friendly JSON error. */
-export function errorResponse(e: unknown) {
+/** Turn a thrown error into a message a recruiter can act on (provider details stay in the server log). */
+export function friendlyError(e: unknown): { message: string; status: number } {
   const msg = e instanceof Error ? e.message : String(e);
+  if (/\b429\b|rate limit/i.test(msg)) return { message: "The AI model is busy right now. Wait a minute and try again.", status: 503 };
+  if (/timeout|aborted/i.test(msg)) return { message: "The AI model took too long to answer. Try again.", status: 504 };
+  if (/Adaption API \d{3}/.test(msg)) return { message: "The AI model returned an error. Try again in a moment.", status: 502 };
+  return { message: msg.slice(0, 300), status: 500 };
+}
+
+export function errorResponse(e: unknown) {
   console.error(e);
-  return fail(msg, 500);
+  const { message, status } = friendlyError(e);
+  return fail(message, status);
 }
 
 /**
@@ -18,14 +26,28 @@ export function ndjson(run: (send: (obj: unknown) => void) => Promise<void>) {
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (obj: unknown) => controller.enqueue(enc.encode(JSON.stringify(obj) + "\n"));
+      // If the browser goes away mid-run (refresh, closed tab), keep working and save the result:
+      // a failed enqueue must not turn a good screening into an error.
+      let open = true;
+      const send = (obj: unknown) => {
+        if (!open) return;
+        try {
+          controller.enqueue(enc.encode(JSON.stringify(obj) + "\n"));
+        } catch {
+          open = false;
+        }
+      };
       try {
         await run(send);
       } catch (e) {
         console.error(e);
-        send({ error: e instanceof Error ? e.message : String(e) });
+        send({ error: friendlyError(e).message });
       } finally {
-        controller.close();
+        try {
+          controller.close();
+        } catch {
+          // already closed by the client
+        }
       }
     },
   });
@@ -45,7 +67,7 @@ export async function allow(req: Request, bucket: string, limit: number, windowM
   const doc = await Rate.findOneAndUpdate(
     { key },
     { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(Date.now() + windowMinutes * 60_000) } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   ).lean<{ count: number }>();
   return (doc?.count ?? 0) <= limit;
 }

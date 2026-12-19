@@ -107,7 +107,7 @@ export default function Shortlist({
             <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-1">
               <TierChip tier={tier} />
               <span className="text-xs text-secondary">{TIER_BLURB[tier]}</span>
-              <span className="ml-auto font-mono text-[11px] text-secondary/70">{rows.length}</span>
+              <span className="ml-auto font-mono text-[11px] text-secondary">{rows.length}</span>
             </div>
             <ul className="space-y-2">
               {rows.map((r, idx) => {
@@ -119,10 +119,10 @@ export default function Shortlist({
                     <button
                       type="button"
                       onClick={() => onSelect(c._id)}
-                      className="group relative flex w-full items-center gap-4 overflow-hidden rounded-[18px] border border-rule/80 bg-white px-4 py-3.5 text-left transition duration-200 hover:-translate-y-px hover:border-signal/35 hover:shadow-[0_12px_30px_-16px_rgba(14,27,22,.35)]"
+                      className="group relative flex w-full items-center gap-4 overflow-hidden rounded-[18px] border border-rule/80 bg-white px-4 py-3.5 text-left transition duration-200 hover:-translate-y-px hover:border-signal/35 hover:shadow-[0_12px_30px_-16px_rgba(0,0,0,.28)]"
                     >
                       <span aria-hidden className={cx("absolute inset-y-3 left-0 w-[3px] rounded-r-full opacity-0 transition group-hover:opacity-100", TIER_STYLE[tier].bar)} />
-                      <span className="w-7 shrink-0 font-mono text-xs tabular-nums text-secondary/70">#{r.rank}</span>
+                      <span className="w-7 shrink-0 font-mono text-xs tabular-nums text-secondary">#{r.rank}</span>
                       <ScoreRing score={r.result.score} tier={r.result.tier} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

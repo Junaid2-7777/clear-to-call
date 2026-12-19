@@ -8,7 +8,8 @@ export async function GET() {
     const m = await db();
     await m.connection.db?.admin().ping();
   } catch (e) {
-    database = e instanceof Error ? e.message : "error";
+    console.error(e);
+    database = "error";
   }
   return Response.json({
     database,

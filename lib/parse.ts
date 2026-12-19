@@ -2,7 +2,8 @@
  * Resume text extraction. PDF via unpdf, DOCX via mammoth, plus plain text.
  * Scanned (image-only) PDFs come back nearly empty; we report that clearly instead of guessing.
  */
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+// Vercel caps a request body at 4.5 MB, so stay under it (real resumes are far smaller).
+export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 export class ParseError extends Error {}
 
@@ -16,7 +17,7 @@ export function cleanText(s: string): string {
 }
 
 export async function extractResumeText(fileName: string, bytes: ArrayBuffer): Promise<string> {
-  if (bytes.byteLength > MAX_FILE_BYTES) throw new ParseError("File is larger than 5 MB.");
+  if (bytes.byteLength > MAX_FILE_BYTES) throw new ParseError("File is larger than 4 MB.");
   const lower = fileName.toLowerCase();
   let text = "";
 

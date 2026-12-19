@@ -347,6 +347,7 @@ mark.evidence.active {
   }
   .anim-rise,
   .anim-drawer,
+  .anim-fade,
   .row-in {
     animation: none;
   }

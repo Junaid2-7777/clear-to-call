@@ -1,4 +1,5 @@
 import type { CandidateDTO, Scorecard, Screening, Tier } from "./types";
+import { keywordHits } from "./keywords";
 
 /**
  * Deterministic scoring. The LLM judges evidence per criterion (0–5); everything below is plain code:
@@ -151,6 +152,21 @@ export type Ranked = {
   badges: Badge[];
 };
 
+/**
+ * Keyword hits against the CURRENT keyword list (the stored hits go stale when keywords are edited).
+ * Cached per candidate object, so dragging a weight slider doesn't re-run the regexes.
+ */
+const kwCache = new WeakMap<CandidateDTO, { key: string; n: number }>();
+function keywordCount(c: CandidateDTO, keywords: string[]): number {
+  if (!c.text) return c.keywordHits.filter((k) => keywords.includes(k)).length;
+  const key = keywords.join("\u0000");
+  const hit = kwCache.get(c);
+  if (hit?.key === key) return hit.n;
+  const n = keywordHits(c.text, keywords).length;
+  kwCache.set(c, { key, n });
+  return n;
+}
+
 export function rankPool(candidates: CandidateDTO[], card: Scorecard): Ranked[] {
   const done = candidates.filter((c) => c.status === "done" && c.screening);
   const kwTotal = Math.max(1, card.keywords.length);
@@ -158,7 +174,7 @@ export function rankPool(candidates: CandidateDTO[], card: Scorecard): Ranked[] 
   const rows = done.map((c) => ({
     candidate: c,
     result: scoreScreening(c.screening!, card),
-    keywordScore: c.keywordHits.length / kwTotal,
+    keywordScore: keywordCount(c, card.keywords) / kwTotal,
   }));
 
   rows.sort(

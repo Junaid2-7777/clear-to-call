@@ -66,7 +66,9 @@ function Highlighted({ text, quotes, active }: { text: string; quotes: string[];
   }, [text, quotes]);
 
   useEffect(() => {
-    if (active) document.getElementById("hl-active")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (!active) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("hl-active")?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
   }, [active]);
 
   const parts: React.ReactNode[] = [];
@@ -126,16 +128,37 @@ export default function CandidateDrawer({
   const [showOriginal, setShowOriginal] = useState(false);
   const [mobileView, setMobileView] = useState<"score" | "resume">("score");
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Escape closes; the page behind doesn't scroll; focus moves in, and back to where it was on close.
+  // Escape closes; Tab stays inside the drawer; the page behind doesn't scroll;
+  // focus moves in, and back to where it was on close.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCloseRef.current();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onCloseRef.current();
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const focusable = [
+        ...dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((el) => el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const inside = dialogRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -162,9 +185,9 @@ export default function CandidateDrawer({
   const questions = s.conditions.map((q, i) => `${i + 1}. ${q.question}`).join("\n");
 
   return (
-    <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div ref={dialogRef} className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       <div className="anim-fade absolute inset-0 bg-night/40 backdrop-blur-[3px]" onClick={onClose} />
-      <div className="anim-drawer absolute right-0 top-0 flex h-full w-full max-w-6xl flex-col bg-paper shadow-[-30px_0_80px_-20px_rgba(4,9,7,.45)] sm:rounded-l-[28px] sm:overflow-hidden">
+      <div className="anim-drawer absolute right-0 top-0 flex h-full w-full max-w-6xl flex-col bg-paper shadow-[-30px_0_80px_-20px_rgba(0,0,0,.45)] sm:rounded-l-[28px] sm:overflow-hidden">
         <div className="flex items-start justify-between gap-4 border-b border-rule/80 bg-white px-5 py-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
             <ScoreRing score={result.score} tier={result.tier} size={60} />
@@ -178,8 +201,9 @@ export default function CandidateDrawer({
               </div>
               <p className="text-sm text-secondary mt-0.5">{s.summary}</p>
               {result.capReason && <p className="mt-0.5 flex items-start gap-1 text-xs text-amber-800"><Alert size={12} className="mt-0.5" /> {result.capReason}</p>}
-              <p className="text-xs text-secondary/70 mt-0.5">
-                Rank #{ranked.rank} of {total} · keyword ATS would rank #{ranked.keywordRank} · {c.fileName}
+              <p className="text-xs text-secondary mt-0.5">
+                Rank #{ranked.rank} of {total} · keyword ATS would rank #{ranked.keywordRank}
+                {!blind && ` · ${c.fileName}`}
                 {!blind && c.profile?.totalYearsExperience != null && ` · ~${c.profile.totalYearsExperience} yrs experience`}
               </p>
             </div>
@@ -263,7 +287,7 @@ export default function CandidateDrawer({
                     <li key={k.id} className="rounded-2xl border border-rule/80 bg-white p-4">
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-sm font-medium">
-                          {k.label} <span className="text-xs font-normal text-secondary/70">· {sc.weightPct}% weight</span>
+                          {k.label} <span className="text-xs font-normal text-secondary">· {sc.weightPct}% weight</span>
                         </span>
                         <span className="flex items-center gap-1.5">
                           {[1, 2, 3, 4, 5].map((n) => (
@@ -357,7 +381,7 @@ export default function CandidateDrawer({
               </div>
             </section>
 
-            <section className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-4 text-xs text-secondary/70">
+            <section className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-4 text-xs text-secondary">
               <span>
                 {Math.round(result.verifiedRatio * 100)}% of {result.evidenceCount} quotes verified ·{" "}
                 {c.llm?.cached ? "from cache" : `${((c.llm?.latencyMs ?? 0) / 1000).toFixed(1)}s`} · {c.llm?.models.join(", ")}

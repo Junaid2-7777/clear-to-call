@@ -49,7 +49,7 @@ export default function AppHome() {
     try {
       const { role } = await api<{ role: RoleDTO }>("/api/roles", { method: "POST", body: JSON.stringify({ jd }) });
       rememberRole({ id: role._id, title: role.title, at: role.createdAt });
-      router.push(`/app/roles/${role._id}?tab=scorecard&new=1`);
+      router.push(`/app/roles/${role._id}?tab=scorecard`);
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);

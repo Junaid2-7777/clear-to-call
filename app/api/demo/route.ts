@@ -9,8 +9,8 @@ import { allow, errorResponse, fail, json } from "@/lib/http";
 export async function POST(req: Request) {
   try {
     await db();
-    const body = await req.json().catch(() => ({}));
-    const preset = String(body.preset || "loan-officer");
+    const body = (await req.json().catch(() => null)) ?? {};
+    const preset = String((body as { preset?: unknown }).preset || "loan-officer");
     const template =
       (await Role.findOne({ isDemo: true, demoKey: preset }).sort({ createdAt: -1 }).lean<any>()) ??
       (await Role.findOne({ isDemo: true }).sort({ createdAt: -1 }).lean<any>());

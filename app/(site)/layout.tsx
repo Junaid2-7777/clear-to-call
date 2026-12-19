@@ -59,7 +59,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           {/* Top: statement + links */}
           <div className="grid gap-12 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
             <div>
-              <p className="label text-white/40">Clear to Call</p>
+              <p className="label text-white/55">Clear to Call</p>
               <p className="display mt-5 max-w-md text-3xl sm:text-4xl">Fewer resumes to read. Better calls to make.</p>
               <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/55">
                 An AI recruiting agent that tells you who to phone first, with a quote from the resume behind every score.
@@ -68,7 +68,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
 
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-[1fr_1fr_auto]">
               <nav aria-label="Product" className="text-sm">
-                <p className="label text-white/40">Product</p>
+                <p className="label text-white/55">Product</p>
                 <ul className="mt-5 space-y-3.5">
                   {[
                     ["/app", "Open the app"],
@@ -85,7 +85,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 </ul>
               </nav>
               <nav aria-label="Project" className="text-sm">
-                <p className="label text-white/40">Project</p>
+                <p className="label text-white/55">Project</p>
                 <ul className="mt-5 space-y-3.5">
                   <li>
                     <a
@@ -124,7 +124,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           </div>
 
           {/* Bottom bar (sits over the wordmark) */}
-          <div className="flex flex-col gap-3 border-t border-white/[0.08] pb-10 pt-8 text-xs leading-relaxed text-white/45 md:flex-row md:items-start md:justify-between md:gap-10">
+          <div className="flex flex-col gap-3 border-t border-white/[0.08] pb-10 pt-8 text-xs leading-relaxed text-white/60 md:flex-row md:items-start md:justify-between md:gap-10">
             <p className="shrink-0 text-white/60">© 2026 Clear to Call · Built by Junaid for the SuperKreatives Buildathon</p>
             <p className="max-w-xl md:text-right">
               Every sample resume is fictional. Screening runs on open-weight models through Adaption Labs. Scores guide

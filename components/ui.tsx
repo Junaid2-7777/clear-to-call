@@ -116,7 +116,7 @@ export function ScoreRing({ score, tier, size = 44 }: { score: number; tier: Tie
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#E8EBE7" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#ECE9E6" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}

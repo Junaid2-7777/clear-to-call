@@ -36,7 +36,8 @@ export function redact(text: string, id: Identity): string {
     out = replaceAllCI(out, id.name, "[CANDIDATE]");
     // Individual name parts (first/last), whole words only, skipping initials.
     for (const part of id.name.split(/\s+/).filter((p) => p.replace(/\W/g, "").length >= 3)) {
-      out = out.replace(new RegExp(`\\b${escape(part)}\\b`, "gi"), "[CANDIDATE]");
+      // Unicode-aware word edges, so "José" or "Zoë" are caught too (\b only knows ASCII).
+      out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escape(part)}(?![\\p{L}\\p{N}])`, "giu"), "[CANDIDATE]");
     }
     out = out.replace(/\[CANDIDATE\](\s+\[CANDIDATE\])+/g, "[CANDIDATE]");
   }
@@ -46,7 +47,8 @@ export function redact(text: string, id: Identity): string {
   out = out.replace(URL_RE, "[LINK]");
   out = out.replace(PHONE_RE, (m) => {
     const digits = m.replace(/\D/g, "");
-    const looksLikeYears = /^\s*(19|20)\d{2}\s*[-–]\s*(19|20)\d{2}/.test(m);
+    // "2018 – 2020" or "2018 2019 2020" are years, not a phone number.
+    const looksLikeYears = /^\s*(?:(?:19|20)\d{2}\b[\s\-–,/]*){2,}$/.test(m);
     return digits.length >= 10 && digits.length <= 15 && !looksLikeYears ? "[PHONE]" : m;
   });
   return out;

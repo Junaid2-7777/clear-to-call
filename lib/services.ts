@@ -30,10 +30,10 @@ export async function draftScorecard(jd: string) {
   return { title: data.title, summary: data.summary, scorecard };
 }
 
-/** Pool insights: anonymised table of results → patterns and suggested scorecard changes. */
 /** One call per pool, reasoning over every candidate at once: thinking pays off here (see docs/model-bakeoff.md). */
 const INSIGHTS_REASONING = (process.env.INSIGHTS_REASONING || "low") as Reasoning;
 
+/** Pool insights: anonymised table of results → patterns and suggested scorecard changes. */
 export async function buildInsights(card: Scorecard, candidates: CandidateDTO[]): Promise<Insights> {
   const ranked = rankPool(candidates, card);
   const table = ranked.map((r, i) => ({
@@ -59,9 +59,14 @@ export async function buildInsights(card: Scorecard, candidates: CandidateDTO[])
     reasoning: INSIGHTS_REASONING,
   });
   // Drop suggestions that point at ids that don't exist.
-  const ids = new Set([...card.knockouts.map((k) => k.id), ...card.criteria.map((c) => c.id)]);
+  const knockoutIds = new Set(card.knockouts.map((k) => k.id));
+  const criterionIds = new Set(card.criteria.map((c) => c.id));
   const suggestions = data.suggestions.filter((s) =>
-    s.kind === "add_criterion" || s.kind === "reweight" ? true : s.targetId !== null && ids.has(s.targetId),
+    s.kind === "add_criterion"
+      ? true
+      : s.kind === "reweight"
+        ? s.targetId === null || criterionIds.has(s.targetId)
+        : s.targetId !== null && knockoutIds.has(s.targetId),
   );
   return {
     ...data,

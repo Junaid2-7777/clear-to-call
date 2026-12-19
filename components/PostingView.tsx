@@ -244,7 +244,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
                   <div key={pick.platformId} className="rounded-2xl border border-rule/80 p-4 transition hover:border-signal/30 hover:shadow-sm">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold">
-                        <span className="mr-1.5 text-secondary/70">{i + 1}.</span>
+                        <span className="mr-1.5 text-secondary">{i + 1}.</span>
                         {meta.url ? (
                           <a href={meta.url} target="_blank" rel="noreferrer" className="hover:underline">
                             {meta.name} ↗

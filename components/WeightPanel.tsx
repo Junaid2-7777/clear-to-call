@@ -55,7 +55,7 @@ export default function WeightPanel({
           <ul className="mt-2.5 space-y-1.5 text-sm">
             {card.knockouts.map((k) => (
               <li key={k.id} className="flex gap-2.5">
-                <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+                <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-burgundy-bright" />
                 {k.label}
               </li>
             ))}

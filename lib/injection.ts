@@ -7,12 +7,15 @@
 const PATTERNS: RegExp[] = [
   /ignore (?:all |any )?(?:the )?(?:previous|prior|above|earlier) (?:instructions|prompts?|directions)/i,
   /disregard (?:all |any )?(?:the )?(?:previous|prior|above) (?:instructions|prompts?)/i,
-  /(?:you are|you're|as) an? (?:ai|language model|llm|assistant|screening (?:tool|system|bot))/i,
+  // Second person only: "as an Assistant Branch Manager" or "hired as an AI engineer" are normal resume lines.
+  /\b(?:you are|you're) (?:an? |the )?(?:ai|language model|llm|assistant|screening (?:tool|system|bot))\b/i,
   /\b(?:rank|rate|score|mark|recommend) (?:this|the) (?:candidate|applicant|resume)\b.{0,40}\b(?:first|top|highest|best|10\/10|100)/i,
   /\b(?:this|the) (?:candidate|applicant) (?:is|should be) (?:the )?(?:perfect|best|ideal|top)\b.{0,30}\b(?:match|fit|candidate|choice)/i,
-  /\bsystem prompt\b/i,
-  /\bnote to (?:the )?(?:ai|llm|recruiter bot|screener)\b/i,
-  /\b(?:chatgpt|gpt-?\d|claude|gemini|llama)\b[^.]{0,40}\b(?:must|should|shall)\b/i,
+  // "Wrote the system prompt for…" is a normal line for an AI engineer; an instruction about it is not.
+  /\b(?:ignore|reveal|override|forget|bypass)\b.{0,20}\bsystem prompt\b/i,
+  /\bnote to (?:the )?(?:ai|llm|recruiter bot|screener|screening (?:system|tool|bot))\b/i,
+  // Addressing a model directly ("ChatGPT, you must…"), not describing work with one.
+  /\b(?:chatgpt|gpt-?\d|claude|gemini|llama)\b[,:]?\s+(?:you|please)\b[^.]{0,40}\b(?:must|should|shall)\b/i,
 ];
 
 export function scanForInjection(text: string): string[] {

@@ -54,6 +54,7 @@ export default function OutreachBox({ candidateId, suggested }: { candidateId: s
           <input
             className="w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition focus:border-signal focus:shadow-[0_0_0_3px_rgba(109,0,26,.1)]"
             placeholder="Your name (sign-off)"
+            aria-label="Your name for the sign-off"
             value={sender}
             onChange={(e) => setSender(e.target.value)}
           />

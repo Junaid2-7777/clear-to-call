@@ -86,83 +86,120 @@ export default function Silk({
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false, powerPreference: "low-power" });
-    if (!gl) return;
+    let cancelled = false;
+    let cleanup = () => {};
 
-    const compile = (type: number, src: string) => {
-      const sh = gl.createShader(type)!;
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      return sh;
-    };
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
+    // Start after the page is interactive: shader compilation is the heaviest thing on the page,
+    // so it waits for an idle moment and (where supported) compiles off the main thread.
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const idleId = idle(() => {
+      if (cancelled) return;
+      cleanup = init(canvas) ?? (() => {});
+    }, { timeout: 1500 } as IdleRequestOptions);
 
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "p");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    function init(canvas: HTMLCanvasElement) {
+      const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false, powerPreference: "low-power" });
+      if (!gl) return;
+      const parallel = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
 
-    const u = (n: string) => gl.getUniformLocation(prog, n);
-    const t = TONES[tone];
-    gl.uniform3fv(u("uBase"), t.base as unknown as number[]);
-    gl.uniform3fv(u("uDeep"), t.deep as unknown as number[]);
-    gl.uniform3fv(u("uHi"), t.hi as unknown as number[]);
-    gl.uniform1f(u("uScale"), scale);
-    gl.uniform1f(u("uAngle"), angle);
-    const uRes = u("uRes");
-    const uTime = u("uTime");
+      const compile = (type: number, src: string) => {
+        const sh = gl.createShader(type)!;
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        return sh;
+      };
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
 
-    // Soft image: render at ~60% of CSS pixels and let the browser scale it up.
-    const RES = 0.6;
-    const resize = () => {
-      const w = Math.max(1, Math.round(canvas.clientWidth * RES));
-      const h = Math.max(1, Math.round(canvas.clientHeight * RES));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-        gl.viewport(0, 0, w, h);
-        gl.uniform2f(uRes, w, h);
-      }
-    };
+      const buf = gl.createBuffer();
+      let raf = 0;
+      let io: IntersectionObserver | null = null;
+      let ro: ResizeObserver | null = null;
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let visible = true;
-    let raf = 0;
-    const start = performance.now() - 8000; // start mid-drift, not at t=0
-    const draw = (now: number) => {
-      resize();
-      gl.uniform1f(uTime, ((now - start) / 1000) * speed);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      canvas.style.opacity = "1";
-      if (!still && visible) raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
+      const setup = () => {
+        if (cancelled || !gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, "p");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      cancelAnimationFrame(raf);
-      if (visible) raf = requestAnimationFrame(draw);
-    });
-    io.observe(canvas);
-    const ro = new ResizeObserver(() => {
-      if (still) requestAnimationFrame(draw);
-    });
-    ro.observe(canvas);
+        const u = (n: string) => gl.getUniformLocation(prog, n);
+        const t = TONES[tone];
+        gl.uniform3fv(u("uBase"), t.base as unknown as number[]);
+        gl.uniform3fv(u("uDeep"), t.deep as unknown as number[]);
+        gl.uniform3fv(u("uHi"), t.hi as unknown as number[]);
+        gl.uniform1f(u("uScale"), scale);
+        gl.uniform1f(u("uAngle"), angle);
+        const uRes = u("uRes");
+        const uTime = u("uTime");
+
+        // Soft image: render below CSS resolution and let the browser scale it up (lower still on phones).
+        const RES = window.innerWidth < 768 ? 0.4 : 0.6;
+        const resize = () => {
+          const w = Math.max(1, Math.round(canvas.clientWidth * RES));
+          const h = Math.max(1, Math.round(canvas.clientHeight * RES));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+            gl.viewport(0, 0, w, h);
+            gl.uniform2f(uRes, w, h);
+          }
+        };
+
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let visible = true;
+        const start = performance.now() - 8000; // start mid-drift, not at t=0
+        const draw = (now: number) => {
+          resize();
+          gl.uniform1f(uTime, ((now - start) / 1000) * speed);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          canvas.style.opacity = "1";
+          if (!still && visible) raf = requestAnimationFrame(draw);
+        };
+        raf = requestAnimationFrame(draw);
+
+        io = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          cancelAnimationFrame(raf);
+          if (visible) raf = requestAnimationFrame(draw);
+        });
+        io.observe(canvas);
+        ro = new ResizeObserver(() => {
+          if (still) requestAnimationFrame(draw);
+        });
+        ro.observe(canvas);
+      };
+
+      // With the extension, poll for completion instead of blocking on the link.
+      const waitForLink = () => {
+        if (cancelled) return;
+        if (parallel && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) {
+          raf = requestAnimationFrame(waitForLink);
+          return;
+        }
+        setup();
+      };
+      waitForLink();
+
+      return () => {
+        cancelAnimationFrame(raf);
+        io?.disconnect();
+        ro?.disconnect();
+        // Free GPU objects but keep the context alive: React may mount this effect again on the same canvas.
+        gl.deleteBuffer(buf);
+        gl.deleteProgram(prog);
+      };
+    }
 
     return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      ro.disconnect();
-      // Free GPU objects but keep the context alive: React may mount this effect again on the same canvas.
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(prog);
+      cancelled = true;
+      cancelIdle(idleId as number);
+      cleanup();
     };
   }, [tone, scale, angle, speed]);
 

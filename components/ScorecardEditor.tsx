@@ -73,22 +73,24 @@ export default function ScorecardEditor({
             </Button>
           </div>
           <div className="mt-3 space-y-3">
-            {card.knockouts.length === 0 && <p className="text-sm text-secondary/70">No must-haves. Everyone is scored.</p>}
+            {card.knockouts.length === 0 && <p className="text-sm text-secondary">No must-haves. Everyone is scored.</p>}
             {card.knockouts.map((k, i) => (
               <div key={k.id} className="grid sm:grid-cols-[1fr_1.4fr_auto] gap-2 items-start">
                 <input
                   className={input + " font-medium"}
                   placeholder="e.g. Active NMLS license"
+                  aria-label="Must-have"
                   value={k.label}
                   onChange={(e) => set({ knockouts: card.knockouts.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })}
                 />
                 <input
                   className={input}
                   placeholder="What counts as evidence"
+                  aria-label="What counts as evidence for this must-have"
                   value={k.description}
                   onChange={(e) => set({ knockouts: card.knockouts.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)) })}
                 />
-                <Button size="sm" variant="ghost" onClick={() => set({ knockouts: card.knockouts.filter((_, j) => j !== i) })}>
+                <Button size="sm" variant="ghost" aria-label={`Remove must-have ${k.label || i + 1}`} onClick={() => set({ knockouts: card.knockouts.filter((_, j) => j !== i) })}>
                   <Cross size={14} />
                 </Button>
               </div>
@@ -120,9 +122,10 @@ export default function ScorecardEditor({
                     className={input + " font-medium"}
                     value={c.label}
                     placeholder="Criterion"
+                    aria-label="Criterion"
                     onChange={(e) => set({ criteria: card.criteria.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })}
                   />
-                  <Button size="sm" variant="ghost" onClick={() => set({ criteria: card.criteria.filter((_, j) => j !== i) })} disabled={card.criteria.length <= 1}>
+                  <Button size="sm" variant="ghost" aria-label={`Remove criterion ${c.label || i + 1}`} onClick={() => set({ criteria: card.criteria.filter((_, j) => j !== i) })} disabled={card.criteria.length <= 1}>
                     <Cross size={14} />
                   </Button>
                 </div>
@@ -130,6 +133,7 @@ export default function ScorecardEditor({
                   className={input + " mt-2 h-16 resize-y"}
                   value={c.description}
                   placeholder="What strong evidence looks like"
+                  aria-label="What strong evidence looks like"
                   onChange={(e) => set({ criteria: card.criteria.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)) })}
                 />
                 <div className="mt-2 flex items-center gap-3">
@@ -170,9 +174,11 @@ export default function ScorecardEditor({
                 <input
                   className={input}
                   value={n.label}
+                  placeholder="e.g. Bilingual (Spanish)"
+                  aria-label="Nice-to-have"
                   onChange={(e) => set({ niceToHaves: card.niceToHaves.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })}
                 />
-                <Button size="sm" variant="ghost" onClick={() => set({ niceToHaves: card.niceToHaves.filter((_, j) => j !== i) })}>
+                <Button size="sm" variant="ghost" aria-label={`Remove nice-to-have ${n.label || i + 1}`} onClick={() => set({ niceToHaves: card.niceToHaves.filter((_, j) => j !== i) })}>
                   <Cross size={14} />
                 </Button>
               </div>

@@ -139,7 +139,7 @@ export default function UploadPanel({
                   <p className="mt-1 text-xs text-rose-600">{u.error}</p>
                 ) : (
                   <div className="mt-2 h-1 overflow-hidden rounded-full bg-ink/5">
-                    <div className="h-full rounded-full bg-gradient-to-r from-signal to-[#34c486] transition-all duration-500" style={{ width: `${progress * 100}%` }} />
+                    <div className="h-full rounded-full bg-gradient-to-r from-burgundy to-burgundy-bright transition-all duration-500" style={{ width: `${progress * 100}%` }} />
                   </div>
                 )}
               </li>

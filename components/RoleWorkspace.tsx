@@ -18,6 +18,7 @@ import InsightsBanner from "./InsightsBanner";
 import PostingView from "./PostingView";
 
 type Tab = "candidates" | "scorecard" | "posting";
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // matches lib/parse.ts (Vercel caps request bodies at 4.5 MB)
 
 export default function RoleWorkspace({ id }: { id: string }) {
   const search = useSearchParams();
@@ -43,6 +44,7 @@ export default function RoleWorkspace({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [rescreening, setRescreening] = useState<{ done: number; total: number } | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rescreenBusy = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -84,6 +86,8 @@ export default function RoleWorkspace({ id }: { id: string }) {
   }
 
   async function saveScorecard(next: Scorecard, title?: string) {
+    // A full save supersedes any pending weight-only save, so it can't overwrite this one.
+    if (saveTimer.current) clearTimeout(saveTimer.current);
     const { role: r } = await api<{ role: RoleDTO }>(`/api/roles/${id}`, {
       method: "PATCH",
       body: JSON.stringify({ scorecard: next, title }),
@@ -93,7 +97,22 @@ export default function RoleWorkspace({ id }: { id: string }) {
     return r;
   }
 
-  async function uploadFiles(files: File[]) {
+  async function uploadFiles(all: File[]) {
+    // Too-large files fail here with a clear message instead of a platform 413.
+    const tooBig = all.filter((f) => f.size > MAX_UPLOAD_BYTES);
+    if (tooBig.length) {
+      setUploads((u) => [
+        ...u,
+        ...tooBig.map((f, i) => ({
+          key: `${Date.now()}-big-${i}-${f.name}`,
+          fileName: f.name,
+          step: "error" as const,
+          error: "File is larger than 4 MB.",
+        })),
+      ]);
+    }
+    const files = all.filter((f) => f.size <= MAX_UPLOAD_BYTES);
+    if (!files.length) return;
     const items: UploadItem[] = files.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, fileName: f.name, step: "queued" }));
     setUploads((u) => [...u, ...items]);
     setTab("candidates");
@@ -117,6 +136,9 @@ export default function RoleWorkspace({ id }: { id: string }) {
   }
 
   async function rescreenStale(list = stale) {
+    // One re-screen at a time; anything still stale afterwards shows the banner again.
+    if (rescreenBusy.current || !list.length) return;
+    rescreenBusy.current = true;
     setRescreening({ done: 0, total: list.length });
     await pool(list, 4, async (c) => {
       try {
@@ -128,12 +150,18 @@ export default function RoleWorkspace({ id }: { id: string }) {
       setRescreening((r) => (r ? { ...r, done: r.done + 1 } : r));
     });
     setRescreening(null);
+    rescreenBusy.current = false;
   }
 
   async function removeCandidate(cid: string) {
-    await api(`/api/candidates/${cid}`, { method: "DELETE" });
-    setCandidates((c) => c.filter((x) => x._id !== cid));
-    setSelected(null);
+    if (!window.confirm("Remove this candidate from the job? This can't be undone.")) return;
+    try {
+      await api(`/api/candidates/${cid}`, { method: "DELETE" });
+      setCandidates((c) => c.filter((x) => x._id !== cid));
+      setSelected(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
 
   if (error && !role) {
@@ -245,7 +273,7 @@ export default function RoleWorkspace({ id }: { id: string }) {
 
       {tab === "scorecard" && (
         <ScorecardEditor
-          role={role}
+          role={{ ...role, scorecard: card }}
           onSave={async (next, title) => {
             const r = await saveScorecard(next, title);
             const needs = candidates.filter((c) => c.status === "done" && c.criteriaHash !== r.criteriaHash);
@@ -258,7 +286,7 @@ export default function RoleWorkspace({ id }: { id: string }) {
         />
       )}
 
-      {tab === "posting" && <PostingView role={role} onUpdated={(posting) => setRole({ ...role, posting })} />}
+      {tab === "posting" && <PostingView role={role} onUpdated={(posting) => setRole((r) => r && { ...r, posting })} />}
 
       {tab === "candidates" && (
         <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_300px]">
@@ -298,7 +326,7 @@ export default function RoleWorkspace({ id }: { id: string }) {
                 const i = ranked.findIndex((x) => x.candidate.fileName === file);
                 return i < 0 ? undefined : displayName(ranked[i].candidate, ranked[i].rank, blind);
               }}
-              onInsights={(insights) => setRole({ ...role, insights })}
+              onInsights={(insights) => setRole((r) => r && { ...r, insights })}
               onApply={async (next) => {
                 const r = await saveScorecard(next);
                 const needs = candidates.filter((c) => c.status === "done" && c.criteriaHash !== r.criteriaHash);

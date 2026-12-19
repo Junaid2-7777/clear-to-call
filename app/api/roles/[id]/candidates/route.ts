@@ -4,10 +4,12 @@ import { Candidate, Role, toCandidateDTO } from "@/lib/models";
 import { extractResumeText, ParseError } from "@/lib/parse";
 import { screenText } from "@/lib/pipeline/screen";
 import { sha } from "@/lib/hash";
-import { allow, fail, ndjson } from "@/lib/http";
+import { allow, errorResponse, fail, friendlyError, ndjson } from "@/lib/http";
 
 export const maxDuration = 300;
 const MAX_CANDIDATES_PER_ROLE = 40;
+/** A row still "processing" after this long was cut off (function timeout) and no longer counts. */
+const STUCK_AFTER_MS = 10 * 60_000;
 
 /**
  * Screen ONE resume (multipart field "file"). The client uploads files a few at a time.
@@ -21,12 +23,22 @@ export async function POST(req: Request, ctx: RouteContext<"/api/roles/[id]/cand
   const file = form?.get("file");
   if (!(file instanceof File)) return fail("No file uploaded.");
 
-  await db();
-  const role = await Role.findById(id).lean<any>();
-  if (!role) return fail("Role not found.", 404);
-  if ((await Candidate.countDocuments({ roleId: id })) >= MAX_CANDIDATES_PER_ROLE)
-    return fail(`This role already has ${MAX_CANDIDATES_PER_ROLE} candidates (demo limit).`);
-  if (!(await allow(req, "screen", 200, 60))) return fail("Too many uploads from this network. Try again later.", 429);
+  let role: any;
+  try {
+    await db();
+    role = await Role.findById(id).lean<any>();
+    if (!role) return fail("Role not found.", 404);
+    if (role.isDemo) return fail("The demo template is read-only. Open your own copy from /app.", 403);
+    const counted = await Candidate.countDocuments({
+      roleId: id,
+      $or: [{ status: { $ne: "processing" } }, { createdAt: { $gt: new Date(Date.now() - STUCK_AFTER_MS) } }],
+    });
+    if (counted >= MAX_CANDIDATES_PER_ROLE)
+      return fail(`This role already has ${MAX_CANDIDATES_PER_ROLE} candidates (demo limit).`);
+    if (!(await allow(req, "screen", 200, 60))) return fail("Too many uploads from this network. Try again later.", 429);
+  } catch (e) {
+    return errorResponse(e);
+  }
 
   const bytes = await file.arrayBuffer();
 
@@ -54,8 +66,9 @@ export async function POST(req: Request, ctx: RouteContext<"/api/roles/[id]/cand
       Object.assign(doc, { ...out, status: "done" });
       await doc.save();
     } catch (e) {
+      console.error(e);
       doc.status = "error";
-      doc.error = e instanceof Error ? e.message.slice(0, 300) : "Screening failed.";
+      doc.error = friendlyError(e).message;
       await doc.save();
     }
     send({ done: true, candidate: toCandidateDTO(doc.toObject()) });

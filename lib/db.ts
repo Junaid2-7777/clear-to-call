@@ -6,10 +6,6 @@ import mongoose from "mongoose";
  */
 const globalForMongo = globalThis as unknown as { _mongo?: Promise<typeof mongoose> };
 
-export function dbConfigured() {
-  return Boolean(process.env.MONGODB_URI) || process.env.NODE_ENV !== "production";
-}
-
 export async function db() {
   const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/clear-to-call";
   if (!globalForMongo._mongo) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Gem, Shield, Alert } from "@/components/icons";
 import { cx } from "@/lib/cx";
 
@@ -42,7 +42,7 @@ const TIER: Record<Tier, { label: string; stroke: string; chip: string; dot: str
   clear: { label: "Clear to Call", stroke: "#6D001A", chip: "bg-burgundy text-white", dot: "bg-burgundy" },
   conditional: { label: "Conditional", stroke: "#B8566E", chip: "bg-burgundy-100 text-burgundy", dot: "bg-[#B8566E]" },
   refer: { label: "Refer", stroke: "#8F8A86", chip: "bg-black/[0.06] text-black/70", dot: "bg-[#8F8A86]" },
-  declined: { label: "Declined", stroke: "#CFCAC6", chip: "bg-black/[0.03] text-black/45", dot: "bg-[#CFCAC6]" },
+  declined: { label: "Declined", stroke: "#CFCAC6", chip: "bg-black/[0.03] text-black/60", dot: "bg-[#CFCAC6]" },
 };
 
 const TICK = 760;
@@ -90,18 +90,41 @@ function BadgeIcon({ kind }: { kind: NonNullable<Row["badge"]> }) {
 export default function LiveShortlist() {
   // step = resumes finished. Runs past 20 to hold the final list for a few ticks.
   const [step, setStep] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const t = window.setTimeout(() => setStep(ARRIVALS.length), 0);
       return () => window.clearTimeout(t);
     }
+    // Only tick while the card is on screen (and the tab is visible), so it costs nothing off screen.
     let s = 0;
-    const id = window.setInterval(() => {
-      s = (s + 1) % (ARRIVALS.length + 8);
-      setStep(Math.min(s, ARRIVALS.length));
-    }, TICK);
-    return () => window.clearInterval(id);
+    let id: number | undefined;
+    const start = () => {
+      if (id !== undefined || document.hidden) return;
+      id = window.setInterval(() => {
+        s = (s + 1) % (ARRIVALS.length + 8);
+        setStep(Math.min(s, ARRIVALS.length));
+      }, TICK);
+    };
+    const stop = () => {
+      if (id !== undefined) window.clearInterval(id);
+      id = undefined;
+    };
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) start();
+      else stop();
+    });
+    if (root.current) io.observe(root.current);
+    const onVis = () => (document.hidden || !visible ? stop() : start());
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      stop();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   const done = ARRIVALS.slice(0, step);
@@ -115,10 +138,10 @@ export default function LiveShortlist() {
   const latest = finished ? null : ARRIVALS[step - 1];
 
   return (
-    <div aria-hidden="true" className="overflow-hidden rounded-[24px] bg-white text-black shadow-[0_40px_100px_-30px_rgba(0,0,0,.75)]">
+    <div ref={root} aria-hidden="true" className="overflow-hidden rounded-[24px] bg-white text-black shadow-[0_40px_100px_-30px_rgba(0,0,0,.75)]">
       <div className="flex items-start justify-between gap-4 border-b border-black/[0.07] px-5 pb-4 pt-5 sm:px-6">
         <div className="min-w-0">
-          <p className="label text-[0.62rem] text-black/45">Shortlist</p>
+          <p className="label text-[0.62rem] text-black/60">Shortlist</p>
           <p className="mt-1 text-[15px] font-semibold leading-snug">Mortgage Loan Officer, Dallas</p>
         </div>
         <div className="shrink-0 text-right">
@@ -159,14 +182,14 @@ export default function LiveShortlist() {
               )}
               style={{ transform: `translateY(${Math.min(pos, VISIBLE) * ROW_H}px)`, height: ROW_H }}
             >
-              <span className="w-6 shrink-0 font-mono text-[11px] tabular-nums text-black/40">{pos + 1}</span>
+              <span className="w-6 shrink-0 font-mono text-[11px] tabular-nums text-black/55">{pos + 1}</span>
               <Ring score={r.score} tier={r.tier} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
                   <span className="whitespace-nowrap text-sm font-medium">{r.name}</span>
                   {r.badge && <BadgeIcon kind={r.badge} />}
                 </span>
-                <span className="block whitespace-nowrap text-xs text-black/50">{r.title}</span>
+                <span className="block whitespace-nowrap text-xs text-black/60">{r.title}</span>
               </span>
               <span className={cx("hidden shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium sm:inline-flex", TIER[r.tier].chip)}>
                 {TIER[r.tier].label}

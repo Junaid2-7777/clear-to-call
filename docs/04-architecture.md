@@ -173,7 +173,7 @@ docs/
 
 ## Robustness and limits
 
-- Max 30 files per role, 5 MB each; PDF and DOCX only. Clear error rows for unreadable or scanned files.
+- Max 40 files per role, 4 MB each (under Vercel's 4.5 MB body limit); PDF, DOCX and TXT. Clear error rows for unreadable or scanned files.
 - Upload concurrency 4 (tune after we find Adaption's real rate limit).
 - Cache: `(textHash, criteriaHash)` → reuse the scoring result. Re-uploads and retries cost nothing.
 - Demo role is pre-computed; judges never wait on the LLM unless they choose to.

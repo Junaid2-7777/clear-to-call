@@ -61,7 +61,8 @@ async function chat(
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body,
-      signal: AbortSignal.timeout(240_000),
+      // Two calls run back to back inside one 300s function, so each must finish well within half of it.
+      signal: AbortSignal.timeout(140_000),
     });
     if (res.ok || !(res.status === 429 || res.status >= 500) || attempt === 3) break;
     const text = await res.text().catch(() => "");
@@ -144,8 +145,9 @@ export async function callJSON<T extends z.ZodType>(opts: {
       result = await chat(model, messages, format(), maxTokens, reasoning);
     } catch (e) {
       const status = (e as { status?: number }).status;
-      // A 400 on the first try usually means json_schema isn't supported for this model.
-      if (status === 400 && !jsonSchemaUnsupported) {
+      // Fall back to json_object only when the 400 is about structured output itself,
+      // so an unrelated bad request doesn't downgrade every later call on this instance.
+      if (status === 400 && !jsonSchemaUnsupported && /response_format|json_schema|schema/i.test((e as Error).message)) {
         jsonSchemaUnsupported = true;
         result = await chat(model, messages, format(), maxTokens, reasoning);
       } else {

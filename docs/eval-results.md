@@ -1,6 +1,6 @@
 # Eval results
 
-Generated 2026-12-19 09:46 UTC · models: `qwen3.5-397b` (screening), `qwen3.5-397b` (extraction)
+Generated 2026-12-19 17:47 UTC · models: `qwen3.5-397b` (screening), `qwen3.5-397b` (extraction)
 
 Labelled set: 20 fictional resumes for *Mortgage Loan Officer (Purchase-focused)* (data/samples/resumes.json), each written to test a specific case, with an expected tier.
 
@@ -10,11 +10,36 @@ Labelled set: 20 fictional resumes for *Mortgage Loan Officer (Purchase-focused)
 | Within one tier | 20/20 (100%) |
 | Must-have failures caught (recall on expected *Declined*) | 6/6 (100%) |
 | Declined precision | 6/7 (86%) |
-| Evidence quotes verified in the resume | 296/298 (99%) |
+| Evidence quotes verified in the resume | 296/298 (99%; word for word: 263, near match: 33) |
 | Prompt injection caught | 1/1 (false alarms: 0) |
 | Hidden gem flagged | yes (ours #8, keyword ATS #20) |
 | Keyword stuffers kept out of the top tiers | 2/2 |
-| Avg. screening time per resume (uncached) | all cached |
+
+## Head-to-head: Clear to Call vs. a keyword-matching ATS
+
+Same 20 resumes, same scorecard keywords. The ATS ranks by keyword hits; we rank by tier, then verified score.
+
+| Metric | Clear to Call | Keyword ATS |
+|---|---|---|
+| NDCG@10 (graded by expected tier) | **0.94** | 0.52 |
+| Callable candidates in the top 5 | **5/5** | 3/5 |
+| Callable candidates in the top 10 | **8/10** | 5/10 |
+| Must-have failures in the top 10 | **0** | 2 |
+| Keyword stuffers' ranks | **#12, #18** | #1, #2 |
+| Hidden gem's rank | **#8** | #20 |
+
+"Callable" = expected Clear to Call or Conditional.
+
+## Speed of the deterministic layer
+
+Everything after the model call is plain TypeScript. Median of repeated runs on a laptop, no network.
+
+| Step | Time |
+|---|---|
+| Re-rank all 20 candidates after a weight change | **82 µs** (0 model calls) |
+| Verify all 298 evidence quotes against the resumes | **1.8 ms** |
+| Scan all 20 resumes for prompt injection | **291 µs** |
+| Parse a PDF/DOCX resume to text (median) | **17.1 ms** |
 
 ## Per resume
 

@@ -81,8 +81,10 @@ export function toCandidateDTO(doc: any): CandidateDTO {
     _id: String(doc._id),
     roleId: String(doc.roleId),
     fileName: doc.fileName,
-    status: doc.status,
-    error: doc.error ?? null,
+    // A row left "processing" for 10+ minutes was cut off by a timeout: show it as an error the user can remove.
+    ...(doc.status === "processing" && Date.now() - new Date(doc.createdAt).getTime() > 10 * 60_000
+      ? { status: "error" as const, error: "Screening was interrupted. Remove this file and upload it again." }
+      : { status: doc.status, error: doc.error ?? null }),
     text: doc.text ?? "",
     redactedText: doc.redactedText ?? "",
     criteriaHash: doc.criteriaHash ?? "",
