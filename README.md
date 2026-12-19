@@ -5,7 +5,7 @@
 An AI recruiting agent for hiring teams that are drowning in resumes. It screens a batch of resumes against the role, ranks candidates into underwriting-style tiers, backs every reason with quotes **checked against the resume**, and tells the recruiter exactly what to ask on the phone screen. From the same role it writes a ready-to-publish job post, versions for each platform, and where to post it.
 
 > Built solo in 24 hours for the SuperKreatives Buildathon 2026.
-> Live demo: **[clear-to-call.vercel.app](https://clear-to-call.vercel.app)** · Video: **_add link_** · Eval: [docs/eval-results.md](docs/eval-results.md)
+> Live demo: **[clear-to-call-sand.vercel.app](https://clear-to-call-sand.vercel.app)** · Video: **_add link_** · Eval: [docs/eval-results.md](docs/eval-results.md)
 
 ---
 
