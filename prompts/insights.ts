@@ -19,6 +19,10 @@ Write:
     for every criterion.
   - add_criterion: something clearly separates candidates but is not scored. proposedLabel/proposedDescription.
   Use null for fields that do not apply and [] for proposedWeights when not reweighting.
+Write for a busy, non-technical hiring manager: plain words, short sentences.
+- Refer to candidates only by their id (C01, C02…); the app swaps in their names.
+- Refer to must-haves and criteria by their label in plain words (e.g. "the 5-year experience must-have"),
+  never by an id like k1 or c2, and never by a field name like totalWorkYears.
 Base every statement on the data you were given. Every number you state must be in the table or
 computed directly from it. Refer to candidates by their ids (C01…). Never invent candidates or numbers.`;
 

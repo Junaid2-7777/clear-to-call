@@ -91,9 +91,9 @@ function describeApplied(s: InsightSuggestion) {
     case "remove_knockout":
       return "Must-have dropped";
     case "reweight":
-      return "Criteria re-weighted";
+      return "Priorities changed";
     case "add_criterion":
-      return `Added criterion “${s.proposedLabel}”`;
+      return `Now also scoring “${s.proposedLabel}”`;
   }
 }
 
@@ -101,38 +101,50 @@ function describe(card: Scorecard, s: InsightSuggestion) {
   const k = card.knockouts.find((x) => x.id === s.targetId);
   switch (s.kind) {
     case "relax_knockout":
-      return `Relax must-have “${k?.label}” → “${s.proposedLabel}”`;
+      return `Loosen the must-have “${k?.label}” to “${s.proposedLabel}”`;
     case "remove_knockout":
-      return `Drop must-have “${k?.label}”`;
+      return `Drop the must-have “${k?.label}”`;
     case "reweight":
       return (
-        "Re-weight: " +
+        "Change what matters most: " +
         s.proposedWeights
           .map(
             (w) =>
-              `${card.criteria.find((c) => c.id === w.id)?.label ?? w.id} ${w.weight}`,
+              `${card.criteria.find((c) => c.id === w.id)?.label ?? w.id} ${w.weight}%`,
           )
           .join(", ")
       );
     case "add_criterion":
-      return `Add criterion “${s.proposedLabel}”`;
+      return `Also score “${s.proposedLabel}”`;
   }
+}
+
+/** Swap the anonymous ids the model wrote (C01…) for the names shown in the list. */
+function withNames(text: string, ins: Insights, nameOf: (fileName: string) => string | undefined) {
+  if (!ins.idMap) return text;
+  return text.replace(/\bC\d{2,3}\b/g, (cid) => {
+    const file = ins.idMap?.[cid];
+    return (file && nameOf(file)) || cid;
+  });
 }
 
 export default function InsightsBanner({
   role,
   card,
   candidateCount,
+  nameOf,
   onInsights,
   onApply,
 }: {
   role: RoleDTO;
   card: Scorecard;
   candidateCount: number;
+  nameOf: (fileName: string) => string | undefined;
   onInsights: (i: Insights) => void;
   onApply: (next: Scorecard) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   const [applying, setApplying] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ins = role.insights;
@@ -150,6 +162,7 @@ export default function InsightsBanner({
         { method: "POST" },
       );
       onInsights(insights);
+      setOpen(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -161,92 +174,112 @@ export default function InsightsBanner({
 
   if (!ins) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3">
-        <span className="text-sm">
-          <b>Pool insights.</b> Let the agent look across all {candidateCount}{" "}
-          candidates for patterns and scorecard fixes.
-        </span>
-        <Button size="sm" onClick={analyse} loading={busy}>
-          Analyse the pool
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rule bg-white px-5 py-4">
+        <div className="min-w-0 text-sm">
+          <p className="font-semibold">Second opinion on the whole pile</p>
+          <p className="text-secondary">
+            The AI looks across all {candidateCount} people at once and suggests changes to your checklist.
+          </p>
+        </div>
+        <Button size="sm" variant="secondary" onClick={analyse} loading={busy}>
+          Look across everyone
         </Button>
-        {busy && <p className="w-full text-xs text-slate-500">Reasoning across every candidate at once. This takes a minute or two.</p>}
+        {busy && (
+          <p className="w-full text-xs text-secondary">
+            Reading every candidate side by side. This takes a minute or two; you can keep working.
+          </p>
+        )}
         {error && <p className="w-full text-xs text-rose-700">{error}</p>}
       </div>
     );
   }
 
+  const name = (t: string) => withNames(t, ins, nameOf);
+  const pending = ins.suggestions.filter((sg) => !isApplied(card, sg)).length;
+
   return (
-    <div className="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="rounded-2xl border border-signal/20 bg-wash/60">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left"
+      >
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">
-            Pool insights
-          </p>
-          <h3 className="font-semibold leading-snug">{ins.headline}</h3>
-          <p className="mt-1 text-sm text-slate-600">{ins.summary}</p>
+          <p className="label text-signal">What the AI noticed across everyone</p>
+          <h3 className="mt-1 font-semibold leading-snug">{name(ins.headline)}</h3>
         </div>
-        <Button size="sm" variant="secondary" onClick={analyse} loading={busy}>
-          {stale ? "Refresh (pool changed)" : "Refresh"}
-        </Button>
-      </div>
-      {ins.gaps.length > 0 && (
-        <ul className="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-slate-700">
-          {ins.gaps.map((g, i) => (
-            <li key={i} className="flex gap-2">
-              <span className="text-indigo-500">→</span>
-              {g}
-            </li>
-          ))}
-        </ul>
-      )}
-      {ins.suggestions.length > 0 && (
-        <div className="mt-3 space-y-2">
-          {ins.suggestions.map((s, i) => {
-            const applied = isApplied(card, s);
-            return (
-              <div
-                key={i}
-                className={cx(
-                  "flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2",
-                  applied
-                    ? "border-emerald-200 bg-emerald-50/60"
-                    : "border-indigo-100 bg-white",
-                )}
-              >
-                <div className="min-w-0 text-sm">
-                  <p className="font-medium">
-                    {applied ? describeApplied(s) : describe(card, s)}
-                  </p>
-                  <p className="text-xs text-slate-500">{s.rationale}</p>
-                </div>
-                {applied ? (
-                  <span className="text-xs font-semibold text-emerald-700">
-                    ✓ Applied
+        <span className="mt-1 shrink-0 whitespace-nowrap text-sm font-medium text-signal">
+          {open ? "Hide ▴" : pending > 0 ? `${pending} suggestion${pending === 1 ? "" : "s"} ▾` : "Details ▾"}
+        </span>
+      </button>
+      {open && (
+        <div className="border-t border-signal/10 px-5 pb-5 pt-3">
+          <p className="text-sm text-secondary">{name(ins.summary)}</p>
+          {ins.gaps.length > 0 && (
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {ins.gaps.map((g, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="text-signal" aria-hidden>
+                    →
                   </span>
-                ) : (
-                  <Button
-                    size="sm"
-                    loading={applying === i}
-                    onClick={async () => {
-                      setApplying(i);
-                      try {
-                        await onApply(applySuggestion(card, s));
-                      } catch (e) {
-                        setError((e as Error).message);
-                      } finally {
-                        setApplying(null);
-                      }
-                    }}
-                  >
-                    Apply
-                  </Button>
-                )}
+                  {name(g)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {ins.suggestions.length > 0 && (
+            <>
+              <p className="label mt-5 text-secondary">Suggested changes · nothing changes until you click Apply</p>
+              <div className="mt-2 space-y-2">
+                {ins.suggestions.map((sg, i) => {
+                  const applied = isApplied(card, sg);
+                  return (
+                    <div
+                      key={i}
+                      className={cx(
+                        "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3",
+                        applied ? "border-signal/30 bg-mint-soft/40" : "border-rule bg-white",
+                      )}
+                    >
+                      <div className="min-w-0 flex-1 text-sm">
+                        <p className="font-medium">{applied ? describeApplied(sg) : describe(card, sg)}</p>
+                        <p className="mt-0.5 text-xs text-secondary">{name(sg.rationale)}</p>
+                      </div>
+                      {applied ? (
+                        <span className="text-xs font-semibold text-signal">✓ Applied</span>
+                      ) : (
+                        <Button
+                          size="sm"
+                          loading={applying === i}
+                          onClick={async () => {
+                            setApplying(i);
+                            try {
+                              await onApply(applySuggestion(card, sg));
+                            } catch (e) {
+                              setError((e as Error).message);
+                            } finally {
+                              setApplying(null);
+                            }
+                          }}
+                        >
+                          Apply
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </>
+          )}
+          <div className="mt-4 flex items-center gap-3">
+            <Button size="sm" variant="ghost" onClick={analyse} loading={busy}>
+              {stale ? "Look again (the pile changed)" : "Look again"}
+            </Button>
+          </div>
+          {error && <p className="mt-2 text-xs text-rose-700">{error}</p>}
         </div>
       )}
-      {error && <p className="mt-2 text-xs text-rose-700">{error}</p>}
     </div>
   );
 }

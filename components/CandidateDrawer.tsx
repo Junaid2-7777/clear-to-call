@@ -81,7 +81,7 @@ function Highlighted({ text, quotes, active }: { text: string; quotes: string[];
     pos = r.end;
   });
   parts.push(text.slice(pos));
-  return <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-slate-700">{parts}</pre>;
+  return <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-secondary">{parts}</pre>;
 }
 
 function Quote({ e, onClick }: { e: Evidence; onClick: () => void }) {
@@ -89,13 +89,13 @@ function Quote({ e, onClick }: { e: Evidence; onClick: () => void }) {
     <button
       onClick={onClick}
       className={cx(
-        "block w-full text-left rounded-md border-l-2 px-2.5 py-1.5 text-[13px] leading-snug transition hover:bg-slate-50",
-        e.verified === "none" ? "border-orange-400 bg-orange-50/40" : "border-emerald-500 bg-emerald-50/30",
+        "block w-full text-left rounded-md border-l-2 px-2.5 py-1.5 text-[13px] leading-snug transition hover:bg-paper",
+        e.verified === "none" ? "border-orange-400 bg-orange-50/40" : "border-mint-soft0 bg-mint-soft/30",
       )}
       title={e.verified === "none" ? "Not found in the resume: this quote doesn't count as evidence." : "Found in the resume."}
     >
-      <span className="text-slate-700">“{e.quote}”</span>{" "}
-      <span className={cx("whitespace-nowrap text-[11px] font-medium", e.verified === "none" ? "text-orange-700" : "text-emerald-700")}>
+      <span className="text-secondary">“{e.quote}”</span>{" "}
+      <span className={cx("whitespace-nowrap text-[11px] font-medium", e.verified === "none" ? "text-orange-700" : "text-signal")}>
         {e.verified === "exact" ? "✓ verified" : e.verified === "near" ? "✓ near match" : "⚠ not found in resume"}
       </span>
     </button>
@@ -144,7 +144,7 @@ export default function CandidateDrawer({
     <div className="fixed inset-0 z-40">
       <div className="absolute inset-0 bg-slate-900/30" onClick={onClose} />
       <div className="absolute right-0 top-0 h-full w-full max-w-6xl bg-paper shadow-2xl flex flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-rule bg-white px-5 py-4">
           <div className="flex items-center gap-4 min-w-0">
             <ScoreRing score={result.score} tier={result.tier} size={56} />
             <div className="min-w-0">
@@ -153,15 +153,15 @@ export default function CandidateDrawer({
                 <TierChip tier={result.tier} />
                 <Badges r={ranked} />
               </div>
-              <p className="text-sm text-slate-600 mt-0.5">{s.summary}</p>
+              <p className="text-sm text-secondary mt-0.5">{s.summary}</p>
               {result.capReason && <p className="text-xs text-amber-700 mt-0.5">⚠ {result.capReason}</p>}
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-secondary/70 mt-0.5">
                 Rank #{ranked.rank} of {total} · keyword ATS would rank #{ranked.keywordRank} · {c.fileName}
                 {!blind && c.profile?.totalYearsExperience != null && ` · ~${c.profile.totalYearsExperience} yrs experience`}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close">
+          <button onClick={onClose} className="rounded-lg p-2 text-secondary hover:bg-ink/5" aria-label="Close">
             ✕
           </button>
         </div>
@@ -171,19 +171,19 @@ export default function CandidateDrawer({
             {/* Knockouts */}
             {card.knockouts.length > 0 && (
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Must-haves</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Must-haves</h3>
                 <ul className="mt-2 space-y-2">
                   {card.knockouts.map((k) => {
                     const r = s.knockouts.find((x) => x.id === k.id);
                     const status = result.knockoutsFailed.includes(k.id) ? "not_met" : result.knockoutsUnclear.includes(k.id) ? "unclear" : "met";
                     return (
-                      <li key={k.id} className="rounded-lg border border-slate-200 bg-white p-3">
+                      <li key={k.id} className="rounded-lg border border-rule bg-white p-3">
                         <div className="flex items-center gap-2 text-sm font-medium">
-                          <span className={cx(status === "met" ? "text-emerald-600" : status === "not_met" ? "text-rose-600" : "text-amber-600")}>
+                          <span className={cx(status === "met" ? "text-signal" : status === "not_met" ? "text-rose-600" : "text-amber-600")}>
                             {status === "met" ? "✓" : status === "not_met" ? "✗" : "?"}
                           </span>
                           {k.label}
-                          <span className="text-xs font-normal text-slate-500">— {r?.note}</span>
+                          <span className="text-xs font-normal text-secondary">— {r?.note}</span>
                         </div>
                         {r && r.evidence.length > 0 && (
                           <div className="mt-2 space-y-1">
@@ -201,22 +201,22 @@ export default function CandidateDrawer({
 
             {/* Criteria */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Why this score</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Why this score</h3>
               <ul className="mt-2 space-y-2">
                 {card.criteria.map((k) => {
                   const r = s.criteria.find((x) => x.id === k.id);
                   const sc = result.criterion.find((x) => x.id === k.id)!;
                   return (
-                    <li key={k.id} className="rounded-lg border border-slate-200 bg-white p-3">
+                    <li key={k.id} className="rounded-lg border border-rule bg-white p-3">
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-sm font-medium">
-                          {k.label} <span className="text-xs font-normal text-slate-400">· {sc.weightPct}% weight</span>
+                          {k.label} <span className="text-xs font-normal text-secondary/70">· {sc.weightPct}% weight</span>
                         </span>
                         <span className="flex items-center gap-1.5">
                           {[1, 2, 3, 4, 5].map((n) => (
                             <span key={n} className={cx("h-2 w-4 rounded-sm", n <= sc.effective ? "bg-brand" : "bg-slate-200")} />
                           ))}
-                          <span className="ml-1 text-xs tabular-nums text-slate-600">{sc.effective}/5</span>
+                          <span className="ml-1 text-xs tabular-nums text-secondary">{sc.effective}/5</span>
                         </span>
                       </div>
                       {sc.capped && (
@@ -224,7 +224,7 @@ export default function CandidateDrawer({
                           Model said {sc.raw}/5, capped at {sc.effective} because none of its quotes were found in the resume.
                         </p>
                       )}
-                      {r?.rationale && <p className="mt-1.5 text-sm text-slate-600">{r.rationale}</p>}
+                      {r?.rationale && <p className="mt-1.5 text-sm text-secondary">{r.rationale}</p>}
                       {r && r.evidence.length > 0 && (
                         <div className="mt-2 space-y-1">
                           {r.evidence.map((e, i) => (
@@ -241,7 +241,7 @@ export default function CandidateDrawer({
             {/* Conditions */}
             <section>
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Conditions: ask on the call</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Conditions: ask on the call</h3>
                 <CopyButton text={questions} label="Copy questions" />
               </div>
               <ol className="mt-2 space-y-2">
@@ -250,7 +250,7 @@ export default function CandidateDrawer({
                     <p className="text-sm font-medium">
                       {i + 1}. {q.question}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">{q.why}</p>
+                    <p className="mt-0.5 text-xs text-secondary">{q.why}</p>
                   </li>
                 ))}
               </ol>
@@ -264,11 +264,11 @@ export default function CandidateDrawer({
             {/* Red flags + strengths */}
             <section className="grid sm:grid-cols-2 gap-4">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Strengths</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Strengths</h3>
                 <ul className="mt-2 space-y-1 text-sm">
                   {s.strengths.map((x, i) => (
                     <li key={i} className="flex gap-2">
-                      <span className="text-emerald-600">+</span>
+                      <span className="text-signal">+</span>
                       {x}
                     </li>
                   ))}
@@ -278,7 +278,7 @@ export default function CandidateDrawer({
                     {card.niceToHaves.map((n) => {
                       const met = s.niceToHaves.find((x) => x.id === n.id)?.met;
                       return (
-                        <Pill key={n.id} className={met ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}>
+                        <Pill key={n.id} className={met ? "bg-mint-soft text-signal" : "bg-ink/5 text-secondary"}>
                           {met ? "✓" : "–"} {n.label}
                         </Pill>
                       );
@@ -287,9 +287,9 @@ export default function CandidateDrawer({
                 )}
               </div>
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Red flags</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Red flags</h3>
                 {s.redFlags.length === 0 ? (
-                  <p className="mt-2 text-sm text-slate-500">None found.</p>
+                  <p className="mt-2 text-sm text-secondary">None found.</p>
                 ) : (
                   <ul className="mt-2 space-y-2 text-sm">
                     {s.redFlags.map((f, i) => (
@@ -304,7 +304,7 @@ export default function CandidateDrawer({
               </div>
             </section>
 
-            <section className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-400">
+            <section className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-4 text-xs text-secondary/70">
               <span>
                 {Math.round(result.verifiedRatio * 100)}% of {result.evidenceCount} quotes verified ·{" "}
                 {c.llm?.cached ? "from cache" : `${((c.llm?.latencyMs ?? 0) / 1000).toFixed(1)}s`} · {c.llm?.models.join(", ")}
@@ -315,9 +315,9 @@ export default function CandidateDrawer({
             </section>
           </div>
 
-          <div className="hidden lg:flex flex-col border-l border-slate-200 bg-white overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="hidden lg:flex flex-col border-l border-rule bg-white overflow-hidden">
+            <div className="flex items-center justify-between border-b border-rule px-4 py-2">
+              <span className="text-xs font-semibold uppercase tracking-wide text-secondary">
                 Resume {showOriginal && !blind ? "(original)" : "(as the scorer saw it)"}
               </span>
               {!blind && (
@@ -329,7 +329,7 @@ export default function CandidateDrawer({
             <div className="flex-1 overflow-y-auto scrollbar-thin p-4">
               <Highlighted text={resumeText} quotes={verifiedQuotes} active={active} />
             </div>
-            <p className="border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400">
+            <p className="border-t border-rule px-4 py-2 text-[11px] text-secondary/70">
               Highlighted: verified evidence. Click a quote on the left to jump to it.
             </p>
           </div>

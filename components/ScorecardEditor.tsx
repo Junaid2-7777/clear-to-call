@@ -6,7 +6,7 @@ import type { RoleDTO, Scorecard } from "@/lib/types";
 import { Button, Card, ErrorNote } from "./ui";
 
 const input =
-  "w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand";
+  "w-full rounded-md border border-rule bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand";
 
 function nextId(prefix: string, ids: string[]) {
   const n = Math.max(0, ...ids.map((x) => Number(x.replace(/\D/g, "")) || 0)) + 1;
@@ -53,15 +53,15 @@ export default function ScorecardEditor({
     <div className="mt-4 grid lg:grid-cols-[1fr_320px] gap-6 items-start">
       <div className="space-y-5">
         <Card className="p-5">
-          <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Role title</label>
+          <label className="text-xs font-semibold uppercase tracking-wide text-secondary">Job title</label>
           <input className={input + " mt-1 text-base font-medium"} value={title} onChange={(e) => setTitle(e.target.value)} />
         </Card>
 
         <Card className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-semibold">Must-haves (knockouts)</h3>
-              <p className="text-sm text-slate-500">Pass/fail. Missing one sends a candidate to Declined, with the reason shown.</p>
+              <h3 className="font-semibold">Must-haves</h3>
+              <p className="text-sm text-secondary">Yes-or-no essentials. Clearly missing one is the only way someone is declined, and the reason is always shown.</p>
             </div>
             <Button
               size="sm"
@@ -72,7 +72,7 @@ export default function ScorecardEditor({
             </Button>
           </div>
           <div className="mt-3 space-y-3">
-            {card.knockouts.length === 0 && <p className="text-sm text-slate-400">No must-haves. Everyone is scored.</p>}
+            {card.knockouts.length === 0 && <p className="text-sm text-secondary/70">No must-haves. Everyone is scored.</p>}
             {card.knockouts.map((k, i) => (
               <div key={k.id} className="grid sm:grid-cols-[1fr_1.4fr_auto] gap-2 items-start">
                 <input
@@ -98,8 +98,8 @@ export default function ScorecardEditor({
         <Card className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-semibold">Weighted criteria</h3>
-              <p className="text-sm text-slate-500">Scored 0–5 from evidence in the resume. Weights decide what matters most.</p>
+              <h3 className="font-semibold">What we score</h3>
+              <p className="text-sm text-secondary">Each is scored 0 to 5 from what the resume actually says. The weight is how much it counts.</p>
             </div>
             <Button
               size="sm"
@@ -113,7 +113,7 @@ export default function ScorecardEditor({
           </div>
           <div className="mt-3 space-y-4">
             {card.criteria.map((c, i) => (
-              <div key={c.id} className="rounded-lg border border-slate-100 bg-slate-50/50 p-3">
+              <div key={c.id} className="rounded-lg border border-rule bg-paper p-3">
                 <div className="flex items-center gap-2">
                   <input
                     className={input + " font-medium"}
@@ -140,7 +140,7 @@ export default function ScorecardEditor({
                     className="flex-1 accent-[var(--color-brand)]"
                     onChange={(e) => set({ criteria: card.criteria.map((x, j) => (j === i ? { ...x, weight: Number(e.target.value) } : x)) })}
                   />
-                  <span className="w-12 text-right text-sm tabular-nums text-slate-600">{pct[c.id]}%</span>
+                  <span className="w-12 text-right text-sm tabular-nums text-secondary">{pct[c.id]}%</span>
                 </div>
               </div>
             ))}
@@ -151,7 +151,7 @@ export default function ScorecardEditor({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="font-semibold">Nice-to-haves</h3>
-              <p className="text-sm text-slate-500">Small bonus (up to +5 points). Never a filter.</p>
+              <p className="text-sm text-secondary">A small bonus (up to 5 points). Never used to rule anyone out.</p>
             </div>
             <Button
               size="sm"
@@ -178,19 +178,19 @@ export default function ScorecardEditor({
         </Card>
 
         <Card className="p-5">
-          <h3 className="font-semibold">ATS keywords</h3>
-          <p className="text-sm text-slate-500">Only used for the “what a keyword filter would do” comparison. Never for scoring.</p>
+          <h3 className="font-semibold">Keywords</h3>
+          <p className="text-sm text-secondary">Only used to show what an old-style keyword filter would have done. Never used for scoring.</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {card.keywords.map((k) => (
-              <span key={k} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs">
+              <span key={k} className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2.5 py-0.5 text-xs">
                 {k}
-                <button className="text-slate-400 hover:text-slate-700" onClick={() => set({ keywords: card.keywords.filter((x) => x !== k) })}>
+                <button className="text-secondary/70 hover:text-secondary" onClick={() => set({ keywords: card.keywords.filter((x) => x !== k) })}>
                   ×
                 </button>
               </span>
             ))}
             <input
-              className="rounded-full border border-dashed border-slate-300 px-2.5 py-0.5 text-xs outline-none focus:border-brand"
+              className="rounded-full border border-dashed border-rule px-2.5 py-0.5 text-xs outline-none focus:border-brand"
               placeholder="+ keyword"
               value={kw}
               onChange={(e) => setKw(e.target.value)}
@@ -207,22 +207,22 @@ export default function ScorecardEditor({
 
       <aside className="lg:sticky lg:top-20 space-y-3">
         <Card className="p-5">
-          <h3 className="font-semibold">Intake checklist</h3>
-          <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
+          <h3 className="font-semibold">Before you save, check</h3>
+          <ul className="mt-2 space-y-1.5 text-sm text-secondary">
             <li>✓ Must-haves are truly required (licences, legal requirements)</li>
-            <li>✓ Criteria describe what <i>strong</i> looks like</li>
+            <li>✓ Each scored item describes what <i>strong</i> looks like</li>
             <li>✓ Weights reflect what the hiring manager said matters</li>
           </ul>
-          <p className="mt-3 text-xs text-slate-500">
-            Changing must-haves or criteria re-screens existing candidates (cached, so only what changed costs a model call).
+          <p className="mt-3 text-xs text-secondary">
+            If resumes are already in, saving re-checks them against the new version.
             Changing weights never does.
           </p>
           <div className="mt-4 flex flex-col gap-2">
             <Button onClick={save} loading={saving} disabled={!dirty}>
-              {saved && !dirty ? "Saved ✓" : "Save scorecard"}
+              {saved && !dirty ? "Saved ✓" : "Save changes"}
             </Button>
             <Button variant="secondary" onClick={onGoToCandidates}>
-              Go to candidates →
+              Go to the shortlist →
             </Button>
           </div>
           <div className="mt-3">
@@ -230,8 +230,8 @@ export default function ScorecardEditor({
           </div>
         </Card>
         <Card className="p-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Original job description</h3>
-          <pre className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap font-sans text-xs text-slate-600 scrollbar-thin">{role.jd}</pre>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Original job description</h3>
+          <pre className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap font-sans text-xs text-secondary scrollbar-thin">{role.jd}</pre>
         </Card>
       </aside>
     </div>

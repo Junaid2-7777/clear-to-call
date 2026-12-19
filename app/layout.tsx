@@ -1,35 +1,38 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Mona_Sans } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"], axes: ["wdth"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const SITE = "https://clear2call.junaidahamed.cv";
+
 export const metadata: Metadata = {
-  title: "Clear to Call — know who to call first, and why",
+  metadataBase: new URL(SITE),
+  title: {
+    default: "Clear to Call · Know who to call first",
+    template: "%s · Clear to Call",
+  },
   description:
-    "An AI recruiting agent that screens resumes against a role, ranks them into tiers and backs every reason with verified quotes.",
+    "Drop in a pile of resumes. Clear to Call reads every one against your job, shows the proof behind each score, and tells you who to phone first and what to ask.",
+  openGraph: {
+    type: "website",
+    url: SITE,
+    siteName: "Clear to Call",
+    title: "Clear to Call · Know who to call first",
+    description: "An AI recruiting agent that shortlists resumes with a quote from the resume behind every score.",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#06100c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">
-        <header className="border-b border-black/5 bg-white/80 backdrop-blur sticky top-0 z-30">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 h-14 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-              <span className="grid place-items-center h-7 w-7 rounded-lg bg-brand text-white text-sm">✓</span>
-              Clear to Call
-            </Link>
-            <span className="hidden sm:block text-xs text-slate-500">Know who to call first, and why.</span>
-          </div>
-        </header>
-        <main className="flex-1">{children}</main>
-        <footer className="py-6 text-center text-xs text-slate-400">
-          Built for the SuperKreatives Buildathon · All sample resumes are fictional.
-        </footer>
-      </body>
+    <html lang="en" className={`${mona.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );
 }

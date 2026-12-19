@@ -193,7 +193,7 @@ MONGODB_URI=
 ```
 
 - Deploy to Vercel from the first hour; every push redeploys.
-- **Give judges the production `*.vercel.app` URL.** Preview deployments are behind Vercel sign-in by default.
+- **Give judges the production URL (https://clear2call.junaidahamed.cv).** Preview deployments are behind Vercel sign-in by default.
 - MongoDB Atlas → Network Access → allow `0.0.0.0/0` (Vercel has no fixed IPs), or use the Atlas integration from the Vercel Marketplace.
 - Set `maxDuration` on the screening route (e.g. 120 s) to be safe.
 

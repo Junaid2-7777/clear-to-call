@@ -55,7 +55,7 @@ export default function UploadPanel({
         className={cx(
           "cursor-pointer rounded-xl border-2 border-dashed text-center transition",
           compact ? "px-4 py-3" : "px-6 py-10",
-          over ? "border-brand bg-brand-soft" : "border-slate-300 bg-white hover:border-brand/60",
+          over ? "border-brand bg-brand-soft" : "border-rule bg-white hover:border-brand/60",
         )}
       >
         <input
@@ -70,30 +70,30 @@ export default function UploadPanel({
           }}
         />
         {compact ? (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-secondary">
             <span className="font-medium text-brand">+ Add resumes</span> · drop PDF / DOCX here
           </p>
         ) : (
           <>
             <p className="font-medium">Drop resumes here, or click to choose</p>
-            <p className="mt-1 text-sm text-slate-500">PDF, DOCX or TXT · up to 30 at a time · names are hidden from the scorer</p>
+            <p className="mt-1 text-sm text-secondary">PDF, DOCX or TXT · up to 30 at a time · names are hidden from the scorer</p>
           </>
         )}
       </div>
 
       {uploads.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-rule rounded-xl border border-rule bg-white">
           {uploads.map((u) => {
             const progress = u.step === "error" ? 1 : (ORDER.indexOf(u.step) + 1) / (ORDER.length + 1);
             return (
               <li key={u.key} className="px-4 py-2.5 row-in">
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="truncate font-medium">{u.fileName}</span>
-                  <span className={cx("flex items-center gap-2 shrink-0 text-xs", u.step === "error" ? "text-rose-600" : "text-slate-500")}>
+                  <span className={cx("flex items-center gap-2 shrink-0 text-xs", u.step === "error" ? "text-rose-600" : "text-secondary")}>
                     {u.step !== "error" && u.step !== "queued" && <Spinner className="h-3 w-3" />}
                     {STEP_LABEL[u.step] ?? u.step}
                     {u.step === "error" && (
-                      <button onClick={() => onDismiss(u.key)} className="text-slate-400 hover:text-slate-600">
+                      <button onClick={() => onDismiss(u.key)} className="text-secondary/70 hover:text-secondary">
                         ✕
                       </button>
                     )}
@@ -102,7 +102,7 @@ export default function UploadPanel({
                 {u.error ? (
                   <p className="mt-1 text-xs text-rose-600">{u.error}</p>
                 ) : (
-                  <div className="mt-1.5 h-1 rounded-full bg-slate-100 overflow-hidden">
+                  <div className="mt-1.5 h-1 rounded-full bg-ink/5 overflow-hidden">
                     <div className="h-full bg-brand transition-all duration-500" style={{ width: `${progress * 100}%` }} />
                   </div>
                 )}

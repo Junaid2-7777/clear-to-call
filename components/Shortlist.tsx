@@ -14,18 +14,18 @@ export function Badges({ r }: { r: Ranked }) {
   return (
     <>
       {r.badges.includes("hidden_gem") && (
-        <Pill className="bg-violet-100 text-violet-800" title={`A keyword-matching ATS would rank this candidate #${r.keywordRank}.`}>
-          💎 Hidden gem · ATS #{r.keywordRank}
+        <Pill className="bg-violet-100 text-violet-800" title={`Strong on the evidence, but a keyword filter would have ranked them #${r.keywordRank}. Easy to miss.`}>
+          💎 Hidden gem · keyword filter: #{r.keywordRank}
         </Pill>
       )}
       {r.badges.includes("buzzword_risk") && (
-        <Pill className="bg-orange-100 text-orange-800" title="Lots of matching keywords, but the evidence doesn't hold up.">
+        <Pill className="bg-orange-100 text-orange-800" title="Lots of the right buzzwords, but little proof behind them. Check carefully.">
           ⚠ Buzzword risk
         </Pill>
       )}
       {r.badges.includes("suspicious") && (
-        <Pill className="bg-rose-100 text-rose-800" title="Hidden or AI-directed instructions found in the resume.">
-          🛡 Suspicious content
+        <Pill className="bg-rose-100 text-rose-800" title="Hidden text was found in this resume trying to influence the AI (for example invisible “rank me first”). Sent to a person to review.">
+          🛡 Hidden text found
         </Pill>
       )}
     </>
@@ -47,8 +47,8 @@ export default function Shortlist({
 }) {
   if (!ranked.length && !errors.length) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-        No candidates yet. Drop a batch of resumes above to screen them against the scorecard.
+      <div className="rounded-2xl border border-dashed border-rule bg-white p-10 text-center text-secondary">
+        No resumes yet. Drop some into the box above (PDF, Word or text) and they are sorted here in about 30 seconds.
       </div>
     );
   }
@@ -61,7 +61,7 @@ export default function Shortlist({
           return (
             <a key={t} href={`#tier-${t}`} className={cx("rounded-xl border bg-white px-3 py-2.5", TIER_STYLE[t].ring)}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-600">{TIER_LABEL[t]}</span>
+                <span className="text-xs font-semibold text-secondary">{TIER_LABEL[t]}</span>
                 <span className={cx("h-2 w-2 rounded-full", TIER_STYLE[t].dot)} />
               </div>
               <div className="text-2xl font-semibold tabular-nums">{n}</div>
@@ -77,7 +77,7 @@ export default function Shortlist({
           <section key={tier} id={`tier-${tier}`} className="scroll-mt-20">
             <div className="mb-2 flex items-baseline gap-2">
               <TierChip tier={tier} />
-              <span className="text-xs text-slate-500">{TIER_BLURB[tier]}</span>
+              <span className="text-xs text-secondary">{TIER_BLURB[tier]}</span>
             </div>
             <ul className="space-y-2">
               {rows.map((r) => {
@@ -88,19 +88,19 @@ export default function Shortlist({
                   <li key={c._id} className="row-in">
                     <button
                       onClick={() => onSelect(c._id)}
-                      className="w-full text-left rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-brand/50 hover:shadow-sm transition flex items-center gap-4"
+                      className="group w-full text-left rounded-2xl border border-rule bg-white px-4 py-3 hover:border-signal/50 hover:shadow-sm transition flex items-center gap-4"
                     >
-                      <span className="w-6 text-sm font-semibold text-slate-400 tabular-nums">#{r.rank}</span>
+                      <span className="w-6 text-sm font-semibold text-secondary/70 tabular-nums">#{r.rank}</span>
                       <ScoreRing score={r.result.score} tier={r.result.tier} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold">{displayName(c, r.rank, blind)}</span>
                           {!blind && c.profile?.currentTitle && (
-                            <span className="text-xs text-slate-500 truncate">{c.profile.currentTitle}</span>
+                            <span className="text-xs text-secondary truncate">{c.profile.currentTitle}</span>
                           )}
                           <Badges r={r} />
                         </div>
-                        <p className="mt-0.5 text-sm text-slate-600 line-clamp-2">{s.summary}</p>
+                        <p className="mt-0.5 text-sm text-secondary line-clamp-2">{s.summary}</p>
                         {failed > 0 && (
                           <p className="mt-0.5 text-xs text-rose-700">
                             ✗ Missing must-have:{" "}
@@ -111,11 +111,12 @@ export default function Shortlist({
                           </p>
                         )}
                       </div>
-                      <div className="hidden sm:flex flex-col items-end gap-1 text-xs text-slate-500 shrink-0">
-                        <span title="Share of the model's quotes that were found in the resume">
-                          {Math.round(r.result.verifiedRatio * 100)}% evidence verified
+                      <div className="hidden sm:flex flex-col items-end gap-1 text-xs text-secondary shrink-0">
+                        <span title="How many of the quotes behind the scores were found word-for-word in the resume">
+                          {Math.round(r.result.verifiedRatio * 100)}% of proof checked
                         </span>
                         <span>{s.conditions.length} questions to ask</span>
+                        <span className="font-medium text-signal opacity-0 transition group-hover:opacity-100">Open →</span>
                       </div>
                     </button>
                   </li>
@@ -128,14 +129,14 @@ export default function Shortlist({
 
       {errors.length > 0 && (
         <section>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Couldn&apos;t screen</h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-secondary">Couldn&apos;t screen</h3>
           <ul className="space-y-2">
             {errors.map((c) => (
               <li key={c._id} className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-2.5 text-sm">
                 <span className="truncate">
                   <b>{c.fileName}</b> <span className="text-rose-700">· {c.error}</span>
                 </span>
-                <button onClick={() => onRemove(c._id)} className="text-xs text-slate-500 hover:text-rose-700">
+                <button onClick={() => onRemove(c._id)} className="text-xs text-secondary hover:text-rose-700">
                   Remove
                 </button>
               </li>

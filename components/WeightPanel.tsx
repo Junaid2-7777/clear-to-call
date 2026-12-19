@@ -19,13 +19,13 @@ export default function WeightPanel({
   return (
     <Card className="p-4">
       <h3 className="font-semibold text-sm">What matters most</h3>
-      <p className="text-xs text-slate-500 mt-0.5">Drag to re-weight. The shortlist re-ranks instantly, no AI call needed.</p>
+      <p className="text-xs text-secondary mt-0.5">Drag to re-weight. The shortlist re-ranks instantly, no AI call needed.</p>
       <div className="mt-4 space-y-4">
         {card.criteria.map((c) => (
           <label key={c.id} className="block">
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="font-medium leading-tight">{c.label}</span>
-              <span className="text-xs tabular-nums text-slate-500 shrink-0">{pct[c.id]}%</span>
+              <span className="text-xs tabular-nums text-secondary shrink-0">{pct[c.id]}%</span>
             </div>
             <input
               type="range"
@@ -47,8 +47,8 @@ export default function WeightPanel({
       </div>
 
       {card.knockouts.length > 0 && (
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Must-haves</h4>
+        <div className="mt-5 border-t border-rule pt-4">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-secondary">Must-haves</h4>
           <ul className="mt-2 space-y-1 text-sm">
             {card.knockouts.map((k) => (
               <li key={k.id} className="flex gap-2">
@@ -60,10 +60,10 @@ export default function WeightPanel({
         </div>
       )}
 
-      <label className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm">
+      <label className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4 text-sm">
         <span>
           <span className="font-medium">Blind mode</span>
-          <span className="block text-xs text-slate-500">Hide names in the list</span>
+          <span className="block text-xs text-secondary">Hide names in the list</span>
         </span>
         <input type="checkbox" checked={blind} onChange={(e) => onBlind(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
       </label>

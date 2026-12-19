@@ -4,9 +4,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { Tier } from "@/lib/types";
 import { TIER_LABEL } from "@/lib/scoring";
 
-export function cx(...c: (string | false | null | undefined)[]) {
-  return c.filter(Boolean).join(" ");
-}
+import { cx } from "@/lib/cx";
+export { cx };
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
@@ -20,11 +19,11 @@ export function Button({ variant = "primary", size = "md", loading, className, c
       {...rest}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:opacity-50 disabled:cursor-not-allowed",
-        size === "sm" ? "h-8 px-3 text-sm" : "h-10 px-4 text-sm",
-        variant === "primary" && "bg-brand text-white hover:bg-brand-dark shadow-sm",
-        variant === "secondary" && "bg-white text-ink border border-slate-200 hover:bg-slate-50",
-        variant === "ghost" && "text-slate-600 hover:bg-slate-100",
+        "inline-flex items-center justify-center gap-2 rounded-full font-medium transition disabled:opacity-50 disabled:cursor-not-allowed",
+        size === "sm" ? "h-9 px-4 text-sm" : "h-11 px-5 text-sm",
+        variant === "primary" && "bg-signal text-paper hover:bg-signal-dark",
+        variant === "secondary" && "bg-white text-ink border border-rule hover:border-signal/50 hover:text-signal",
+        variant === "ghost" && "text-secondary hover:bg-ink/5 hover:text-ink",
         variant === "danger" && "text-rose-700 hover:bg-rose-50",
         className,
       )}
@@ -45,14 +44,14 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("rounded-xl border border-slate-200 bg-white shadow-sm", className)}>{children}</div>;
+  return <div className={cx("rounded-2xl border border-rule bg-white", className)}>{children}</div>;
 }
 
 export const TIER_STYLE: Record<Tier, { chip: string; bar: string; ring: string; dot: string }> = {
-  clear: { chip: "bg-emerald-100 text-emerald-800", bar: "bg-emerald-600", ring: "border-emerald-200", dot: "bg-emerald-500" },
+  clear: { chip: "bg-mint-soft text-signal-dark", bar: "bg-signal", ring: "border-signal/25", dot: "bg-signal" },
   conditional: { chip: "bg-sky-100 text-sky-800", bar: "bg-sky-600", ring: "border-sky-200", dot: "bg-sky-500" },
   refer: { chip: "bg-amber-100 text-amber-800", bar: "bg-amber-500", ring: "border-amber-200", dot: "bg-amber-500" },
-  declined: { chip: "bg-slate-200 text-slate-700", bar: "bg-slate-400", ring: "border-slate-200", dot: "bg-slate-400" },
+  declined: { chip: "bg-slate-200 text-secondary", bar: "bg-slate-400", ring: "border-rule", dot: "bg-slate-400" },
 };
 
 export function TierChip({ tier, className }: { tier: Tier; className?: string }) {
@@ -75,11 +74,11 @@ export function Pill({ children, className, title }: { children: ReactNode; clas
 export function ScoreRing({ score, tier, size = 44 }: { score: number; tier: Tier; size?: number }) {
   const r = (size - 6) / 2;
   const c = 2 * Math.PI * r;
-  const color = { clear: "#059669", conditional: "#0284c7", refer: "#d97706", declined: "#94a3b8" }[tier];
+  const color = { clear: "#10734F", conditional: "#0284c7", refer: "#d97706", declined: "#94a3b8" }[tier];
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#e2e8f0" strokeWidth="4" fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#E4E7E3" strokeWidth="4" fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}

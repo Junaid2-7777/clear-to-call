@@ -95,6 +95,8 @@ export type Insights = {
   generatedAt: string;
   criteriaHash: string;
   candidateCount: number;
+  /** Anonymous id used in the text (C01…) → candidate fileName (stable across demo copies), so the UI can show names. */
+  idMap?: Record<string, string>;
 };
 
 export type PlatformPick = { platformId: string; why: string; tip: string };

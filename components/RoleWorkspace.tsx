@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api, pool, rememberRole, streamScreening } from "@/lib/client";
 import { rankPool } from "@/lib/scoring";
 import type { CandidateDTO, RoleDTO, Scorecard } from "@/lib/types";
 import { Button, cx, ErrorNote, Spinner } from "./ui";
+import { displayName } from "./Shortlist";
+import FirstVisitTip from "./FirstVisitTip";
 import ScorecardEditor from "./ScorecardEditor";
 import Shortlist from "./Shortlist";
 import UploadPanel, { type UploadItem } from "./UploadPanel";
@@ -130,7 +133,7 @@ export default function RoleWorkspace({ id }: { id: string }) {
   }
   if (!role || !card) {
     return (
-      <div className="grid place-items-center py-32 text-slate-500">
+      <div className="grid place-items-center py-32 text-secondary">
         <Spinner />
       </div>
     );
@@ -138,31 +141,43 @@ export default function RoleWorkspace({ id }: { id: string }) {
 
   const selectedRanked = ranked.find((r) => r.candidate._id === selected) ?? null;
   const tabs: { key: Tab; label: string; count?: number }[] = [
-    { key: "candidates", label: "Candidates", count: candidates.length },
-    { key: "scorecard", label: "Scorecard" },
-    { key: "posting", label: "Job posting" },
+    { key: "candidates", label: "Shortlist", count: candidates.length },
+    { key: "scorecard", label: "What we look for" },
+    { key: "posting", label: "Job post" },
   ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Role</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{role.title}</h1>
-          {role.summary && <p className="text-sm text-slate-600 mt-0.5 max-w-3xl">{role.summary}</p>}
+      <nav aria-label="Breadcrumb" className="text-sm text-secondary">
+        <Link href="/app" className="hover:text-signal hover:underline">
+          My jobs
+        </Link>
+        <span className="mx-2" aria-hidden>
+          /
+        </span>
+        <span className="text-ink">{role.isDemo ? "Sample job" : "This job"}</span>
+      </nav>
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="display text-3xl sm:text-4xl">{role.title}</h1>
+          {role.summary && <p className="mt-1.5 max-w-3xl text-secondary">{role.summary}</p>}
         </div>
-        <div className="flex rounded-lg bg-slate-100 p-1">
+        <div role="tablist" aria-label="Sections" className="flex w-full rounded-full border border-rule bg-white p-1 sm:w-auto">
           {tabs.map((t) => (
             <button
               key={t.key}
+              role="tab"
+              aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
               className={cx(
-                "rounded-md px-3 py-1.5 text-sm font-medium transition",
-                tab === t.key ? "bg-white shadow-sm text-ink" : "text-slate-600 hover:text-ink",
+                "flex-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition sm:flex-none sm:px-4",
+                tab === t.key ? "bg-ink text-paper" : "text-secondary hover:text-ink",
               )}
             >
               {t.label}
-              {t.count !== undefined && <span className="ml-1.5 text-xs text-slate-400">{t.count}</span>}
+              {t.count !== undefined && (
+                <span className={cx("ml-1.5 text-xs", tab === t.key ? "text-fog" : "text-secondary/70")}>{t.count}</span>
+              )}
             </button>
           ))}
         </div>
@@ -171,6 +186,8 @@ export default function RoleWorkspace({ id }: { id: string }) {
       <div className="mt-4">
         <ErrorNote message={error} />
       </div>
+
+      <FirstVisitTip tab={tab} hasCandidates={candidates.length > 0} />
 
       {tab === "scorecard" && (
         <ScorecardEditor
@@ -212,6 +229,10 @@ export default function RoleWorkspace({ id }: { id: string }) {
             <InsightsBanner
               role={role}
               candidateCount={ranked.length}
+              nameOf={(file) => {
+                const i = ranked.findIndex((x) => x.candidate.fileName === file);
+                return i < 0 ? undefined : displayName(ranked[i].candidate, ranked[i].rank, blind);
+              }}
               onInsights={(insights) => setRole({ ...role, insights })}
               onApply={async (next) => {
                 const r = await saveScorecard(next);

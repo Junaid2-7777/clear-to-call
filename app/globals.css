@@ -1,32 +1,84 @@
 @import "tailwindcss";
 
+/*
+ * Clear to Call design tokens.
+ * Night and Paper anchor the identity. Signal Green is the action colour on light surfaces,
+ * Clear Mint marks verified evidence and the primary action on dark surfaces.
+ * Contrast: Ink on Paper 16.1:1 · Paper on Signal 5.9:1 · Ink on Mint 12.6:1 · Secondary on Paper 6.6:1.
+ */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-ink: #0b1b2b;
-  --color-brand: #0f6b4f;
-  --color-brand-dark: #0a4f3a;
-  --color-brand-soft: #e6f4ee;
-  --color-paper: #f7f8f6;
+  --font-sans: var(--font-mona), system-ui, sans-serif;
+  --font-display: var(--font-mona), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-night: #06100c;
+  --color-night-2: #0c1a14;
+  --color-ink: #0e1b16;
+  --color-paper: #f5f3ec;
+  --color-signal: #10734f;
+  --color-signal-dark: #0b5a3d;
+  --color-mint: #8cf0b8;
+  --color-mint-soft: #c9f6dc;
+  --color-wash: #e3f1e9;
+  --color-secondary: #4e5b55;
+  --color-rule: #dce0dc;
+  --color-fog: #a8b5ae;
+
+  /* Aliases used across the app components. */
+  --color-brand: #10734f;
+  --color-brand-dark: #0b5a3d;
+  --color-brand-soft: #e3f1e9;
 }
 
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Display type: Mona Sans, slightly wide, tight tracking. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+/* Small uppercase mono labels for statuses, steps and sources. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-mint);
 }
 
 mark.evidence {
-  background: #fde68a;
+  background: var(--color-mint-soft);
+  color: inherit;
   border-radius: 3px;
   padding: 0 2px;
 }
 mark.evidence.active {
-  background: #fbbf24;
-  outline: 2px solid #d97706;
+  background: var(--color-mint);
+  outline: 2px solid var(--color-signal);
 }
 
 .scrollbar-thin {
@@ -45,4 +97,24 @@ mark.evidence.active {
 }
 .row-in {
   animation: rowin 0.35s ease-out both;
+}
+
+/* Scroll reveal (components/site/Reveal.tsx adds .is-in). */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

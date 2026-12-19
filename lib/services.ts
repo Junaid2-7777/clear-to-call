@@ -66,6 +66,7 @@ export async function buildInsights(card: Scorecard, candidates: CandidateDTO[])
   return {
     ...data,
     suggestions,
+    idMap: Object.fromEntries(table.map((row, i) => [row.id, ranked[i].candidate.fileName])),
     generatedAt: new Date().toISOString(),
     criteriaHash: criteriaHash(card),
     candidateCount: ranked.length,
