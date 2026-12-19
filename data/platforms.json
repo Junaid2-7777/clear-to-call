@@ -1,0 +1,200 @@
+[
+  {
+    "id": "linkedin-jobs",
+    "name": "LinkedIn Jobs",
+    "url": "https://www.linkedin.com/talent/post-a-job",
+    "regions": ["us", "india", "global"],
+    "roleTypes": ["sales", "finance", "mortgage", "engineering", "marketing", "operations", "general"],
+    "seniority": ["mid", "senior", "lead"],
+    "cost": "freemium",
+    "audience": "Professionals across industries; strongest for experienced and white-collar roles.",
+    "bestFor": "Experienced hires, referral reach through your team's networks."
+  },
+  {
+    "id": "linkedin-post",
+    "name": "LinkedIn post (organic)",
+    "url": "https://www.linkedin.com/feed/",
+    "regions": ["us", "india", "global"],
+    "roleTypes": ["sales", "finance", "mortgage", "engineering", "marketing", "operations", "general"],
+    "seniority": ["entry", "mid", "senior", "lead"],
+    "cost": "free",
+    "audience": "Your team's and leaders' own networks, plus their second-degree connections.",
+    "bestFor": "Free reach and referrals; works best posted by the hiring manager."
+  },
+  {
+    "id": "indeed",
+    "name": "Indeed",
+    "url": "https://www.indeed.com/hire",
+    "regions": ["us", "india", "global"],
+    "roleTypes": ["sales", "finance", "mortgage", "operations", "general", "engineering"],
+    "seniority": ["entry", "mid", "senior"],
+    "cost": "freemium",
+    "audience": "Very large active job-seeker audience; strong for volume hiring.",
+    "bestFor": "High applicant volume, licensed sales and operations roles."
+  },
+  {
+    "id": "ziprecruiter",
+    "name": "ZipRecruiter",
+    "url": "https://www.ziprecruiter.com/hiring",
+    "regions": ["us"],
+    "roleTypes": ["sales", "finance", "mortgage", "operations", "general"],
+    "seniority": ["entry", "mid", "senior"],
+    "cost": "paid",
+    "audience": "US job seekers; distributes to many partner boards.",
+    "bestFor": "US roles that need wide distribution quickly."
+  },
+  {
+    "id": "glassdoor",
+    "name": "Glassdoor",
+    "url": "https://www.glassdoor.com/employers/",
+    "regions": ["us", "global"],
+    "roleTypes": ["sales", "finance", "engineering", "marketing", "operations", "general"],
+    "seniority": ["mid", "senior"],
+    "cost": "freemium",
+    "audience": "Candidates researching employers, pay and reviews.",
+    "bestFor": "Employers with good reviews and a clear pay range."
+  },
+  {
+    "id": "naukri",
+    "name": "Naukri.com",
+    "url": "https://recruit.naukri.com/",
+    "regions": ["india"],
+    "roleTypes": ["sales", "finance", "engineering", "operations", "general", "marketing"],
+    "seniority": ["entry", "mid", "senior"],
+    "cost": "paid",
+    "audience": "India's largest job board audience.",
+    "bestFor": "Volume hiring in India across functions."
+  },
+  {
+    "id": "wellfound",
+    "name": "Wellfound (formerly AngelList Talent)",
+    "url": "https://wellfound.com/recruit",
+    "regions": ["us", "india", "global"],
+    "roleTypes": ["engineering", "marketing", "operations", "general"],
+    "seniority": ["entry", "mid", "senior"],
+    "cost": "freemium",
+    "audience": "People who want to work at startups.",
+    "bestFor": "Startup roles, especially engineering and product."
+  },
+  {
+    "id": "instahyre",
+    "name": "Instahyre",
+    "url": "https://www.instahyre.com/",
+    "regions": ["india"],
+    "roleTypes": ["engineering", "marketing", "operations"],
+    "seniority": ["mid", "senior"],
+    "cost": "paid",
+    "audience": "Pre-screened tech and corporate professionals in India.",
+    "bestFor": "Mid-to-senior tech hiring in India."
+  },
+  {
+    "id": "cutshort",
+    "name": "Cutshort",
+    "url": "https://cutshort.io/",
+    "regions": ["india"],
+    "roleTypes": ["engineering", "marketing"],
+    "seniority": ["entry", "mid", "senior"],
+    "cost": "freemium",
+    "audience": "Tech professionals in India, with AI-based matching.",
+    "bestFor": "Engineering roles at Indian startups."
+  },
+  {
+    "id": "internshala",
+    "name": "Internshala",
+    "url": "https://internshala.com/",
+    "regions": ["india"],
+    "roleTypes": ["engineering", "marketing", "sales", "operations", "general"],
+    "seniority": ["entry"],
+    "cost": "freemium",
+    "audience": "Students and freshers in India.",
+    "bestFor": "Internships and fresher roles."
+  },
+  {
+    "id": "weworkremotely",
+    "name": "We Work Remotely",
+    "url": "https://weworkremotely.com/",
+    "regions": ["global", "us", "india"],
+    "roleTypes": ["engineering", "marketing", "operations"],
+    "seniority": ["mid", "senior"],
+    "cost": "paid",
+    "audience": "Remote-first job seekers worldwide.",
+    "bestFor": "Fully remote roles open to many countries."
+  },
+  {
+    "id": "remoteok",
+    "name": "Remote OK",
+    "url": "https://remoteok.com/",
+    "regions": ["global", "us", "india"],
+    "roleTypes": ["engineering", "marketing", "operations"],
+    "seniority": ["mid", "senior"],
+    "cost": "paid",
+    "audience": "Remote workers, mostly tech.",
+    "bestFor": "Remote tech roles."
+  },
+  {
+    "id": "hn-whos-hiring",
+    "name": "Hacker News \"Who is hiring?\" thread",
+    "url": "https://news.ycombinator.com/submitted?id=whoishiring",
+    "regions": ["global", "us", "india"],
+    "roleTypes": ["engineering"],
+    "seniority": ["mid", "senior", "lead"],
+    "cost": "free",
+    "audience": "Experienced engineers and founders.",
+    "bestFor": "Senior engineering and AI roles at product companies."
+  },
+  {
+    "id": "x",
+    "name": "X (Twitter)",
+    "url": "https://x.com/",
+    "regions": ["us", "india", "global"],
+    "roleTypes": ["engineering", "marketing", "general"],
+    "seniority": ["entry", "mid", "senior"],
+    "cost": "free",
+    "audience": "Tech, startup and creator communities.",
+    "bestFor": "Engineering and marketing roles when the team has a following."
+  },
+  {
+    "id": "facebook-groups",
+    "name": "Facebook groups (local and industry)",
+    "url": "https://www.facebook.com/groups/",
+    "regions": ["us", "india", "global"],
+    "roleTypes": ["sales", "mortgage", "operations", "general"],
+    "seniority": ["entry", "mid"],
+    "cost": "free",
+    "audience": "Local professional communities, e.g. real estate and loan officer groups.",
+    "bestFor": "Local and licensed sales roles; reaching real estate referral partners."
+  },
+  {
+    "id": "instagram",
+    "name": "Instagram",
+    "url": "https://www.instagram.com/",
+    "regions": ["us", "india", "global"],
+    "roleTypes": ["marketing", "sales", "mortgage", "general"],
+    "seniority": ["entry", "mid"],
+    "cost": "free",
+    "audience": "Followers of the brand; younger and local audiences.",
+    "bestFor": "Employer branding for consumer-facing brands, e.g. a brokerage's own page."
+  },
+  {
+    "id": "whatsapp-communities",
+    "name": "WhatsApp communities and referral groups",
+    "url": "https://www.whatsapp.com/communities",
+    "regions": ["india", "global", "us"],
+    "roleTypes": ["sales", "mortgage", "engineering", "operations", "general"],
+    "seniority": ["entry", "mid", "senior"],
+    "cost": "free",
+    "audience": "Alumni, industry and local community groups.",
+    "bestFor": "Fast referrals through trusted networks."
+  },
+  {
+    "id": "mortgage-associations",
+    "name": "State and national mortgage association career pages",
+    "url": null,
+    "regions": ["us"],
+    "roleTypes": ["mortgage"],
+    "seniority": ["mid", "senior", "lead"],
+    "cost": "freemium",
+    "audience": "Licensed mortgage professionals who are members of industry associations.",
+    "bestFor": "Experienced, licensed mortgage hires (loan officers, processors, underwriters)."
+  }
+]
