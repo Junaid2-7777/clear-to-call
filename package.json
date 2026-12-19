@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "typegen": "next typegen",
+    "samples": "tsx scripts/make-samples.ts",
+    "seed": "tsx scripts/seed-demo.ts",
+    "eval": "tsx scripts/eval.ts",
+    "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {
     "mammoth": "^1.13.1",
