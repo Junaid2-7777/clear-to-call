@@ -1,4 +1,4 @@
-import { callJSON, MODELS } from "../llm";
+import { callJSON, MODELS, SCREEN_REASONING, type Reasoning } from "../llm";
 import { ProfileSchema, ScreeningSchema } from "../schemas";
 import { EXTRACT_SYSTEM, extractUser } from "@/prompts/extract";
 import { SCREEN_PROMPT_VERSION, SCREEN_SYSTEM, screenUser } from "@/prompts/screen";
@@ -71,8 +71,13 @@ export async function screenText(opts: {
   scorecard: Scorecard;
   existingProfile?: Profile | null;
   onStep?: (s: Step) => void;
+  /** Overrides for experiments (scripts/bakeoff.ts). Defaults come from env. */
+  screenModel?: string;
+  screenReasoning?: Reasoning;
 }): Promise<ScreenOutput> {
   const { text, roleTitle, scorecard, onStep = () => {} } = opts;
+  const screenModel = opts.screenModel ?? MODELS.strong;
+  const screenReasoning = opts.screenReasoning ?? SCREEN_REASONING;
   const models = new Set<string>();
   let latencyMs = 0;
   let allCached = true;
@@ -107,10 +112,11 @@ export async function screenText(opts: {
   // LLM #2: judge the anonymised resume against the scorecard.
   onStep("scoring");
   const cHash = criteriaHash(scorecard);
-  const cacheKey = `${SCREEN_PROMPT_VERSION}:${MODELS.strong}:${cHash}:${sha(redactedText)}`;
+  const cacheKey = `${SCREEN_PROMPT_VERSION}:${screenModel}:${screenReasoning}:${cHash}:${sha(redactedText)}`;
   const [raw, hit] = await cached(cacheKey, "screening", async () => {
     const r = await callJSON({
-      model: MODELS.strong,
+      model: screenModel,
+      reasoning: screenReasoning,
       system: SCREEN_SYSTEM,
       user: screenUser(scorecard, roleTitle, redactedText),
       schema: ScreeningSchema,

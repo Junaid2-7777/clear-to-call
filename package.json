@@ -12,7 +12,8 @@
     "samples": "tsx scripts/make-samples.ts",
     "seed": "tsx scripts/seed-demo.ts",
     "eval": "tsx scripts/eval.ts",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "bakeoff": "tsx scripts/bakeoff.ts"
   },
   "dependencies": {
     "mammoth": "^1.13.1",

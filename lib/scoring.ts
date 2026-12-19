@@ -6,7 +6,14 @@ import type { CandidateDTO, Scorecard, Screening, Tier } from "./types";
  * re-rank instantly without another LLM call.
  */
 
-export const TIER_THRESHOLDS = { clear: 75, conditional: 60, refer: 40 } as const;
+/**
+ * Tier policy:
+ * - Declined ONLY when a must-have is clearly not met. We never auto-reject someone who meets every
+ *   must-have on score alone: a thin or vague resume goes to Refer, so a human takes a look.
+ * - Otherwise the weighted score decides: Clear to Call ≥ 75, Conditional ≥ 60, else Refer.
+ * - A must-have that is unclear (or "met" without a verified quote) caps the tier at Refer.
+ */
+export const TIER_THRESHOLDS = { clear: 75, conditional: 60 } as const;
 /** Without at least one verified quote, a criterion can't score above this. */
 export const UNVERIFIED_CAP = 2;
 /** Nice-to-haves add at most this many points in total. */
@@ -23,7 +30,7 @@ export const TIER_BLURB: Record<Tier, string> = {
   clear: "Fully vetted. Call first.",
   conditional: "Strong, with specific things to verify on the call.",
   refer: "Borderline or unclear. Needs a human look.",
-  declined: "Misses a must-have or scores too low.",
+  declined: "Clearly misses a must-have. Reason and evidence shown.",
 };
 
 export type ScoreResult = {
@@ -89,16 +96,9 @@ export function scoreScreening(s: Screening, card: Scorecard): ScoreResult {
     .map((k) => k.id)
     .filter((id) => !knockoutsFailed.includes(id));
 
-  let tier: Tier =
-    score >= TIER_THRESHOLDS.clear
-      ? "clear"
-      : score >= TIER_THRESHOLDS.conditional
-        ? "conditional"
-        : score >= TIER_THRESHOLDS.refer
-          ? "refer"
-          : "declined";
+  let tier: Tier = score >= TIER_THRESHOLDS.clear ? "clear" : score >= TIER_THRESHOLDS.conditional ? "conditional" : "refer";
   if (knockoutsFailed.length) tier = "declined";
-  else if (knockoutsUnclear.length && (tier === "clear" || tier === "conditional")) tier = "refer";
+  else if (knockoutsUnclear.length) tier = "refer";
 
   return {
     score,

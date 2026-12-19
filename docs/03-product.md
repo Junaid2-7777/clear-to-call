@@ -69,7 +69,8 @@ The agent drafts a scorecard from the JD. The recruiter edits it before any resu
 - **Tiers** (thresholds in one config file):
   - Any knockout **not met** → **Declined** (always shown with the reason; never hidden).
   - Any knockout **unclear** → at best **Refer**.
-  - Score ≥ 75 → **Clear to Call**; 60–74 → **Conditional**; 40–59 → **Refer**; < 40 → **Declined**.
+  - Score ≥ 75 → **Clear to Call**; 60–74 → **Conditional**; below 60 → **Refer**.
+  - **Declined only for a clearly missed must-have.** Someone who meets every must-have is never auto-rejected on score alone; a thin or vague resume goes to Refer for a human look. (Changed after the model bake-off: vague but qualified resumes were being declined.)
 - **Badges:**
   - *Hidden gem:* our rank is ≥ 5 places better than keyword rank and tier ≥ Conditional.
   - *Buzzword risk:* keyword rank in the top 25% but our tier ≤ Refer, or < 50% of evidence verified.

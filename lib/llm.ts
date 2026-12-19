@@ -14,8 +14,12 @@ const BASE_URL = process.env.ADAPTION_BASE_URL || "https://api.prod.adaptionlabs
 
 export const MODELS = {
   strong: process.env.MODEL_STRONG || "qwen3.5-397b",
-  fast: process.env.MODEL_FAST || "glm-5.3-flash",
+  fast: process.env.MODEL_FAST || "qwen3.5-397b",
 };
+
+/** Thinking budget for the per-resume scoring call. "none" by default: thinking made screening ~3x slower
+ *  (≈100s per resume) without better tier agreement in docs/model-bakeoff.md. */
+export const SCREEN_REASONING = (process.env.SCREEN_REASONING || "none") as Reasoning;
 
 export type LLMUsage = { model: string; latencyMs: number; promptTokens: number; completionTokens: number };
 
@@ -26,33 +30,50 @@ export class LLMError extends Error {}
 /** Some endpoints reject strict json_schema; remember that and fall back to json_object. */
 let jsonSchemaUnsupported = false;
 
+export type Reasoning = "none" | "low" | "medium" | "high";
+
 async function chat(
   model: string,
   messages: Message[],
   responseFormat: Record<string, unknown>,
   maxTokens: number,
+  reasoning: Reasoning,
 ): Promise<{ content: string; usage: LLMUsage }> {
   const key = process.env.ADAPTION_API_KEY;
   if (!key) throw new LLMError("ADAPTION_API_KEY is not set. Add it to .env.");
 
   const started = Date.now();
-  const res = await fetch(`${BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature: 0.1,
-      max_tokens: maxTokens,
-      response_format: responseFormat,
-    }),
-    signal: AbortSignal.timeout(110_000),
+  const body = JSON.stringify({
+    model,
+    messages,
+    temperature: 0.1,
+    // Reasoning models spend tokens thinking before they answer: budget for both.
+    max_tokens: reasoning === "none" ? maxTokens : maxTokens + 8000,
+    reasoning_effort: reasoning,
+    response_format: responseFormat,
   });
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    const err = new LLMError(`Adaption API ${res.status}: ${body.slice(0, 400)}`);
-    (err as LLMError & { status?: number }).status = res.status;
+  // Retry rate limits (429) and transient server errors with backoff. Adaption's 429 says
+  // "retry after N seconds"; we honour that, capped so a request can't outlive the function.
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    res = await fetch(`${BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body,
+      signal: AbortSignal.timeout(240_000),
+    });
+    if (res.ok || !(res.status === 429 || res.status >= 500) || attempt === 3) break;
+    const text = await res.text().catch(() => "");
+    const after = Number(text.match(/retry after (\d+)/i)?.[1] ?? res.headers.get("retry-after") ?? 0);
+    const waitMs = Math.min(after ? after * 1000 : 4000 * 2 ** attempt, 45_000) + Math.random() * 1500;
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+
+  if (!res || !res.ok) {
+    const text = res ? await res.text().catch(() => "") : "";
+    const err = new LLMError(`Adaption API ${res?.status}: ${text.slice(0, 400)}`);
+    (err as LLMError & { status?: number }).status = res?.status;
     throw err;
   }
 
@@ -98,8 +119,10 @@ export async function callJSON<T extends z.ZodType>(opts: {
   schema: T;
   name: string;
   maxTokens?: number;
+  /** How much the model may think before answering. "none" is fastest. */
+  reasoning?: Reasoning;
 }): Promise<{ data: z.infer<T>; usage: LLMUsage }> {
-  const { model, system, user, schema, name, maxTokens = 4000 } = opts;
+  const { model, system, user, schema, name, maxTokens = 4000, reasoning = "none" } = opts;
   const jsonSchema = jsonSchemaFor(schema);
 
   const schemaHint = `\n\nReturn ONLY a JSON object matching this JSON Schema (no prose, no code fences):\n${JSON.stringify(jsonSchema)}`;
@@ -118,13 +141,13 @@ export async function callJSON<T extends z.ZodType>(opts: {
   for (let attempt = 0; attempt < 2; attempt++) {
     let result;
     try {
-      result = await chat(model, messages, format(), maxTokens);
+      result = await chat(model, messages, format(), maxTokens, reasoning);
     } catch (e) {
       const status = (e as { status?: number }).status;
       // A 400 on the first try usually means json_schema isn't supported for this model.
       if (status === 400 && !jsonSchemaUnsupported) {
         jsonSchemaUnsupported = true;
-        result = await chat(model, messages, format(), maxTokens);
+        result = await chat(model, messages, format(), maxTokens, reasoning);
       } else {
         throw e;
       }

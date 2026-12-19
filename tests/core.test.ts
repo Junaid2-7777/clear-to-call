@@ -114,6 +114,17 @@ describe("scoreScreening", () => {
     expect(scoreScreening(screening({ knockouts: [{ id: "k1", status: "not_met", note: "", evidence: [] }] }), card).tier).toBe("declined");
     expect(scoreScreening(screening({ knockouts: [{ id: "k1", status: "unclear", note: "", evidence: [] }] }), card).tier).toBe("refer");
   });
+  it("never auto-declines a candidate who meets every must-have", () => {
+    const weak = screening({
+      criteria: [
+        { id: "c1", score: 0, rationale: "", evidence: [] },
+        { id: "c2", score: 1, rationale: "", evidence: ev("exact") },
+      ],
+    });
+    const r = scoreScreening(weak, card);
+    expect(r.score).toBeLessThan(20);
+    expect(r.tier).toBe("refer");
+  });
   it("re-weighting changes the score without new model output", () => {
     const s = screening({
       criteria: [
