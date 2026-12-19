@@ -7,7 +7,8 @@ import platforms from "@/data/platforms.json";
 import type { Posting, PostingInputs, RoleDTO } from "@/lib/types";
 import { Button, Card, CopyButton, ErrorNote, Pill, cx } from "./ui";
 
-const field = "w-full rounded-md border border-rule bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand";
+const field =
+  "w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition placeholder:text-secondary/50 focus:border-signal focus:shadow-[0_0_0_3px_rgba(16,115,79,.1)]";
 
 export function postingText(p: Posting) {
   const list = (xs: string[]) => xs.map((x) => `• ${x}`).join("\n");
@@ -79,7 +80,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
   const set = (k: keyof PostingInputs, v: string) => setInputs({ ...inputs, [k]: v });
 
   return (
-    <div className="mt-4 grid lg:grid-cols-[320px_1fr] gap-6 items-start">
+    <div className="row-in mt-5 grid items-start gap-6 lg:grid-cols-[320px_1fr]">
       <aside className="space-y-4 lg:sticky lg:top-20">
         <Card className="p-5 space-y-3">
           <div>
@@ -131,7 +132,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
           <h3 className="font-semibold text-sm">Pre-publish checks</h3>
           <ul className="mt-2 space-y-2 text-sm">
             {payMissing ? (
-              <li className="rounded-md bg-amber-50 p-2 text-amber-900">
+              <li className="rounded-xl bg-amber-50 p-3 text-amber-900 ring-1 ring-amber-200/70">
                 <b>No pay range.</b> Several US states (e.g. CA, CO, NY, WA) require one in job postings, and postings with
                 pay ranges tend to attract more applicants.
               </li>
@@ -142,14 +143,14 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
               <li className="text-signal">✓ No exclusionary or coded language found</li>
             ) : (
               findings.map((f, i) => (
-                <li key={i} className="rounded-md bg-amber-50 p-2 text-amber-900">
+                <li key={i} className="rounded-xl bg-amber-50 p-3 text-amber-900 ring-1 ring-amber-200/70">
                   “<b>{f.term}</b>” in {f.where} → try <i>{f.suggestion}</i>
                   <span className="block text-xs opacity-70">…{f.context}…</span>
                 </li>
               ))
             )}
             {p?.missingInfo.map((m, i) => (
-              <li key={`m${i}`} className="rounded-md bg-paper p-2 text-secondary">
+              <li key={`m${i}`} className="rounded-xl bg-paper p-3 text-secondary">
                 Add before publishing: {m}
               </li>
             ))}
@@ -158,7 +159,10 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
       </aside>
 
       {!p ? (
-        <Card className="p-10 text-center">
+        <Card className="relative overflow-hidden p-10 text-center">
+          <div aria-hidden className="bg-dots absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_70%)]" />
+          <div className="relative">
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-wash text-2xl text-signal" aria-hidden>✎</div>
           <h3 className="font-semibold">Turn this role into a ready-to-publish job post</h3>
           <p className="mt-1 text-sm text-secondary max-w-md mx-auto">
             Built from the same scorecard you screen with, so the post asks for exactly what you&apos;ll look for. You also
@@ -167,14 +171,15 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
           <Button onClick={generate} loading={busy} className="mt-5">
             Generate posting
           </Button>
+          </div>
         </Card>
       ) : (
         <div className="space-y-5 min-w-0">
           <Card className="p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">Ready to publish</p>
-                <h2 className="text-xl font-semibold">{p.title}</h2>
+                <p className="label text-[0.68rem] text-signal">Ready to publish</p>
+                <h2 className="display mt-1 text-2xl">{p.title}</h2>
               </div>
               <CopyButton text={full} label="Copy posting" />
             </div>
@@ -236,7 +241,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
                 const meta = platforms.find((x) => x.id === pick.platformId);
                 if (!meta) return null;
                 return (
-                  <div key={pick.platformId} className="rounded-lg border border-rule p-4">
+                  <div key={pick.platformId} className="rounded-2xl border border-rule/80 p-4 transition hover:border-signal/30 hover:shadow-sm">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold">
                         <span className="mr-1.5 text-secondary/70">{i + 1}.</span>
@@ -265,19 +270,20 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
           <Card className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-semibold">Platform-ready versions</h3>
-              <div className="flex flex-wrap rounded-lg bg-ink/5 p-1">
+              <div className="flex flex-wrap rounded-full bg-ink/5 p-1">
                 {VARIANTS.map((v) => (
                   <button
                     key={v.key}
                     onClick={() => setVariant(v.key)}
-                    className={cx("rounded-md px-2.5 py-1 text-xs font-medium", variant === v.key ? "bg-white shadow-sm" : "text-secondary")}
+                    type="button"
+                    className={cx("rounded-full px-3 py-1 text-xs font-medium transition", variant === v.key ? "bg-white shadow-sm" : "text-secondary hover:text-ink")}
                   >
                     {v.label}
                   </button>
                 ))}
               </div>
             </div>
-            <pre className="mt-4 whitespace-pre-wrap rounded-lg bg-paper p-4 font-sans text-sm text-slate-800">{p.variants[variant]}</pre>
+            <pre className="mt-4 whitespace-pre-wrap rounded-2xl bg-paper/70 p-5 font-sans text-sm leading-relaxed text-ink/90 ring-1 ring-rule/60">{p.variants[variant]}</pre>
             <div className="mt-3 flex items-center justify-between text-xs text-secondary">
               <span>
                 {p.variants[variant].length} characters
@@ -288,7 +294,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
               <div className="flex gap-2">
                 {variant === "linkedin" && (
                   <a
-                    className="inline-flex h-8 items-center rounded-lg border border-rule bg-white px-3 text-sm font-medium text-ink hover:bg-paper"
+                    className="inline-flex h-9 items-center rounded-full border border-rule bg-white px-4 text-sm font-medium text-ink transition hover:border-signal/40 hover:text-signal"
                     href="https://www.linkedin.com/feed/?shareActive=true"
                     target="_blank"
                     rel="noreferrer"
@@ -298,7 +304,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
                 )}
                 {variant === "x" && (
                   <a
-                    className="inline-flex h-8 items-center rounded-lg border border-rule bg-white px-3 text-sm font-medium text-ink hover:bg-paper"
+                    className="inline-flex h-9 items-center rounded-full border border-rule bg-white px-4 text-sm font-medium text-ink transition hover:border-signal/40 hover:text-signal"
                     href={`https://x.com/intent/post?text=${encodeURIComponent(p.variants.x)}`}
                     target="_blank"
                     rel="noreferrer"
@@ -308,7 +314,7 @@ export default function PostingView({ role, onUpdated }: { role: RoleDTO; onUpda
                 )}
                 {variant === "whatsapp" && (
                   <a
-                    className="inline-flex h-8 items-center rounded-lg border border-rule bg-white px-3 text-sm font-medium text-ink hover:bg-paper"
+                    className="inline-flex h-9 items-center rounded-full border border-rule bg-white px-4 text-sm font-medium text-ink transition hover:border-signal/40 hover:text-signal"
                     href={`https://wa.me/?text=${encodeURIComponent(p.variants.whatsapp)}`}
                     target="_blank"
                     rel="noreferrer"

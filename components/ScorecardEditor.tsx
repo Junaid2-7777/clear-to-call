@@ -6,7 +6,7 @@ import type { RoleDTO, Scorecard } from "@/lib/types";
 import { Button, Card, ErrorNote } from "./ui";
 
 const input =
-  "w-full rounded-md border border-rule bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand";
+  "w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition placeholder:text-secondary/50 focus:border-signal focus:shadow-[0_0_0_3px_rgba(16,115,79,.1)]";
 
 function nextId(prefix: string, ids: string[]) {
   const n = Math.max(0, ...ids.map((x) => Number(x.replace(/\D/g, "")) || 0)) + 1;
@@ -50,17 +50,17 @@ export default function ScorecardEditor({
   }
 
   return (
-    <div className="mt-4 grid lg:grid-cols-[1fr_320px] gap-6 items-start">
+    <div className="row-in mt-5 grid items-start gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-5">
         <Card className="p-5">
-          <label className="text-xs font-semibold uppercase tracking-wide text-secondary">Job title</label>
-          <input className={input + " mt-1 text-base font-medium"} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <label htmlFor="role-title" className="label text-[0.68rem] text-secondary">Job title</label>
+          <input id="role-title" className={input + " mt-2 text-base font-medium"} value={title} onChange={(e) => setTitle(e.target.value)} />
         </Card>
 
         <Card className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-semibold">Must-haves</h3>
+              <h3 className="text-lg font-semibold tracking-tight">Must-haves</h3>
               <p className="text-sm text-secondary">Yes-or-no essentials. Clearly missing one is the only way someone is declined, and the reason is always shown.</p>
             </div>
             <Button
@@ -98,7 +98,7 @@ export default function ScorecardEditor({
         <Card className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-semibold">What we score</h3>
+              <h3 className="text-lg font-semibold tracking-tight">What we score</h3>
               <p className="text-sm text-secondary">Each is scored 0 to 5 from what the resume actually says. The weight is how much it counts.</p>
             </div>
             <Button
@@ -113,7 +113,7 @@ export default function ScorecardEditor({
           </div>
           <div className="mt-3 space-y-4">
             {card.criteria.map((c, i) => (
-              <div key={c.id} className="rounded-lg border border-rule bg-paper p-3">
+              <div key={c.id} className="rounded-2xl border border-rule/80 bg-paper/60 p-4 transition focus-within:border-signal/40 focus-within:bg-white">
                 <div className="flex items-center gap-2">
                   <input
                     className={input + " font-medium"}
@@ -137,10 +137,12 @@ export default function ScorecardEditor({
                     min={0}
                     max={10}
                     value={c.weight}
-                    className="flex-1 accent-[var(--color-brand)]"
+                    aria-label={`Weight for ${c.label || "this criterion"}`}
+                    className="range flex-1"
+                    style={{ "--fill": `${c.weight * 10}%` } as React.CSSProperties}
                     onChange={(e) => set({ criteria: card.criteria.map((x, j) => (j === i ? { ...x, weight: Number(e.target.value) } : x)) })}
                   />
-                  <span className="w-12 text-right text-sm tabular-nums text-secondary">{pct[c.id]}%</span>
+                  <span className="w-12 text-right font-mono text-xs tabular-nums text-secondary">{pct[c.id]}%</span>
                 </div>
               </div>
             ))}
@@ -150,7 +152,7 @@ export default function ScorecardEditor({
         <Card className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-semibold">Nice-to-haves</h3>
+              <h3 className="text-lg font-semibold tracking-tight">Nice-to-haves</h3>
               <p className="text-sm text-secondary">A small bonus (up to 5 points). Never used to rule anyone out.</p>
             </div>
             <Button
@@ -178,13 +180,13 @@ export default function ScorecardEditor({
         </Card>
 
         <Card className="p-5">
-          <h3 className="font-semibold">Keywords</h3>
+          <h3 className="text-lg font-semibold tracking-tight">Keywords</h3>
           <p className="text-sm text-secondary">Only used to show what an old-style keyword filter would have done. Never used for scoring.</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {card.keywords.map((k) => (
-              <span key={k} className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2.5 py-0.5 text-xs">
+              <span key={k} className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2.5 py-1 text-xs">
                 {k}
-                <button className="text-secondary/70 hover:text-secondary" onClick={() => set({ keywords: card.keywords.filter((x) => x !== k) })}>
+                <button type="button" aria-label={`Remove ${k}`} className="text-secondary/70 hover:text-secondary" onClick={() => set({ keywords: card.keywords.filter((x) => x !== k) })}>
                   ×
                 </button>
               </span>
@@ -207,7 +209,7 @@ export default function ScorecardEditor({
 
       <aside className="lg:sticky lg:top-20 space-y-3">
         <Card className="p-5">
-          <h3 className="font-semibold">Before you save, check</h3>
+          <h3 className="text-lg font-semibold tracking-tight">Before you save, check</h3>
           <ul className="mt-2 space-y-1.5 text-sm text-secondary">
             <li>✓ Must-haves are truly required (licences, legal requirements)</li>
             <li>✓ Each scored item describes what <i>strong</i> looks like</li>
@@ -230,7 +232,7 @@ export default function ScorecardEditor({
           </div>
         </Card>
         <Card className="p-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Original job description</h3>
+          <h3 className="label text-[0.68rem] text-secondary">Original job description</h3>
           <pre className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap font-sans text-xs text-secondary scrollbar-thin">{role.jd}</pre>
         </Card>
       </aside>

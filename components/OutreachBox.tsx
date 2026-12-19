@@ -31,9 +31,12 @@ export default function OutreachBox({ candidateId, suggested }: { candidateId: s
   const body = email ? email.body.replaceAll("{{sender}}", sender.trim() || "[Your name]") : "";
 
   return (
-    <div className="rounded-lg border border-rule bg-white p-3">
+    <div className="rounded-2xl border border-rule/80 bg-gradient-to-br from-white to-paper/60 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium mr-auto">Draft an email</span>
+        <span className="mr-auto">
+          <span className="block text-sm font-semibold">Draft an email</span>
+          <span className="block text-xs text-secondary">Written from this candidate&apos;s screening. Edit before sending.</span>
+        </span>
         <Button size="sm" variant={suggested === "invite" ? "primary" : "secondary"} loading={busy === "invite"} onClick={() => draft("invite")}>
           Invite to phone screen
         </Button>
@@ -41,11 +44,15 @@ export default function OutreachBox({ candidateId, suggested }: { candidateId: s
           Polite decline
         </Button>
       </div>
-      <ErrorNote message={error} />
+      {error && (
+        <div className="mt-3">
+          <ErrorNote message={error} />
+        </div>
+      )}
       {email && (
-        <div className="mt-3 space-y-2">
+        <div className="row-in mt-4 space-y-2.5">
           <input
-            className="w-full rounded-md border border-rule px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+            className="w-full rounded-xl border border-rule bg-white px-3 py-2 text-sm outline-none transition focus:border-signal focus:shadow-[0_0_0_3px_rgba(16,115,79,.1)]"
             placeholder="Your name (sign-off)"
             value={sender}
             onChange={(e) => setSender(e.target.value)}
@@ -53,11 +60,11 @@ export default function OutreachBox({ candidateId, suggested }: { candidateId: s
           <p className="text-sm">
             <b>Subject:</b> {email.subject}
           </p>
-          <pre className="whitespace-pre-wrap rounded-md bg-paper p-3 font-sans text-sm">{body}</pre>
+          <pre className="whitespace-pre-wrap rounded-xl bg-white p-4 font-sans text-sm leading-relaxed ring-1 ring-rule/80">{body}</pre>
           <div className="flex justify-end gap-2">
             {email.to && (
               <a
-                className="inline-flex h-8 items-center rounded-lg border border-rule bg-white px-3 text-sm font-medium hover:bg-paper"
+                className="inline-flex h-9 items-center rounded-full border border-rule bg-white px-4 text-sm font-medium transition hover:border-signal/40 hover:text-signal"
                 href={`mailto:${email.to}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(body)}`}
               >
                 Open in email app

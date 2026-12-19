@@ -12,10 +12,12 @@ import { cx } from "@/lib/cx";
 export default function DemoButton({
   children = "Try it with sample resumes",
   variant = "mint",
+  size = "lg",
   className,
 }: {
   children?: React.ReactNode;
   variant?: "mint" | "signal" | "outline";
+  size?: "md" | "lg";
   className?: string;
 }) {
   const router = useRouter();
@@ -41,28 +43,40 @@ export default function DemoButton({
         type="button"
         onClick={open}
         disabled={busy}
+        aria-busy={busy}
         className={cx(
-          "group inline-flex h-14 items-center gap-3 rounded-full px-7 text-base font-semibold transition disabled:cursor-wait",
-          variant === "mint" && "bg-mint text-ink hover:bg-[#a6f5c9]",
-          variant === "signal" && "bg-signal text-paper hover:bg-signal-dark",
+          "group inline-flex items-center gap-3 rounded-full font-semibold transition-[transform,box-shadow,background-color] duration-300 active:scale-[0.98] disabled:cursor-wait",
+          size === "lg" ? "h-14 px-7 text-base" : "h-11 px-5 text-sm",
+          variant === "mint" && "btn-mint",
+          variant === "signal" &&
+            "bg-signal text-paper shadow-[0_10px_30px_-12px_rgba(16,115,79,.7),inset_0_1px_0_rgba(255,255,255,.15)] hover:bg-signal-dark",
           variant === "outline" && "border border-current/25 hover:border-current/60",
           className,
         )}
       >
         {busy ? (
           <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />
-            Opening the demo…
+            <span className="relative h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />
+            <span className="relative">Opening the demo…</span>
           </>
         ) : (
           <>
-            {children}
-            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+            <span className="relative">{children}</span>
+            <span
+              aria-hidden
+              className={cx(
+                "relative grid h-7 w-7 place-items-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5",
+                variant === "mint" ? "bg-ink text-mint" : "bg-white/15",
+                size === "md" && "h-6 w-6",
+              )}
+            >
+              →
+            </span>
           </>
         )}
       </button>
       {error && (
-        <span role="alert" className="text-sm text-rose-300">
+        <span role="alert" className={cx("text-sm", variant === "mint" ? "text-rose-300" : "text-rose-700")}>
           {error}
         </span>
       )}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Ranked } from "@/lib/scoring";
 import type { Evidence, Scorecard } from "@/lib/types";
 import { Badges, displayName } from "./Shortlist";
-import { Button, CopyButton, Pill, ScoreRing, TierChip, cx } from "./ui";
+import { Button, CopyButton, Kicker, Pill, ScoreRing, TierChip, cx } from "./ui";
 import OutreachBox from "./OutreachBox";
 
 const FLAG_LABEL: Record<string, string> = {
@@ -87,10 +87,11 @@ function Highlighted({ text, quotes, active }: { text: string; quotes: string[];
 function Quote({ e, onClick }: { e: Evidence; onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={cx(
-        "block w-full text-left rounded-md border-l-2 px-2.5 py-1.5 text-[13px] leading-snug transition hover:bg-paper",
-        e.verified === "none" ? "border-orange-400 bg-orange-50/40" : "border-mint-soft0 bg-mint-soft/30",
+        "block w-full rounded-lg border-l-2 px-3 py-2 text-left text-[13px] leading-snug transition hover:translate-x-0.5",
+        e.verified === "none" ? "border-orange-400 bg-orange-50/60 hover:bg-orange-50" : "border-signal/60 bg-mint-soft/30 hover:bg-mint-soft/60",
       )}
       title={e.verified === "none" ? "Not found in the resume: this quote doesn't count as evidence." : "Found in the resume."}
     >
@@ -121,12 +122,27 @@ export default function CandidateDrawer({
   const s = c.screening!;
   const [active, setActive] = useState<string | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
-
+  const [mobileView, setMobileView] = useState<"score" | "resume">("score");
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    onCloseRef.current = onClose;
   }, [onClose]);
+
+  // Escape closes; the page behind doesn't scroll; focus moves in, and back to where it was on close.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCloseRef.current();
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      before?.focus?.();
+    };
+  }, []);
 
   const verifiedQuotes = useMemo(
     () =>
@@ -136,20 +152,25 @@ export default function CandidateDrawer({
     [s],
   );
 
-  const pick = (q: string) => setActive(q);
+  const pick = (q: string) => {
+    setActive(q);
+    setMobileView("resume");
+  };
   const resumeText = showOriginal && !blind ? c.text : c.redactedText;
   const questions = s.conditions.map((q, i) => `${i + 1}. ${q.question}`).join("\n");
 
   return (
-    <div className="fixed inset-0 z-40">
-      <div className="absolute inset-0 bg-slate-900/30" onClick={onClose} />
-      <div className="absolute right-0 top-0 h-full w-full max-w-6xl bg-paper shadow-2xl flex flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-rule bg-white px-5 py-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <ScoreRing score={result.score} tier={result.tier} size={56} />
+    <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div className="anim-fade absolute inset-0 bg-night/40 backdrop-blur-[3px]" onClick={onClose} />
+      <div className="anim-drawer absolute right-0 top-0 flex h-full w-full max-w-6xl flex-col bg-paper shadow-[-30px_0_80px_-20px_rgba(4,9,7,.45)] sm:rounded-l-[28px] sm:overflow-hidden">
+        <div className="flex items-start justify-between gap-4 border-b border-rule/80 bg-white px-5 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <ScoreRing score={result.score} tier={result.tier} size={60} />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-semibold">{displayName(c, ranked.rank, blind)}</h2>
+                <h2 id="drawer-title" className="display text-2xl">
+                  {displayName(c, ranked.rank, blind)}
+                </h2>
                 <TierChip tier={result.tier} />
                 <Badges r={ranked} />
               </div>
@@ -161,32 +182,62 @@ export default function CandidateDrawer({
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-secondary hover:bg-ink/5" aria-label="Close">
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-secondary transition hover:bg-ink/5 hover:text-ink"
+            aria-label="Close (Esc)"
+          >
             ✕
           </button>
         </div>
 
-        <div className="flex-1 overflow-hidden grid lg:grid-cols-[1.15fr_1fr]">
-          <div className="overflow-y-auto scrollbar-thin p-5 space-y-6">
+        {/* small screens: switch between the scorecard and the resume */}
+        <div className="flex gap-1 border-b border-rule/80 bg-white px-5 py-2 lg:hidden" role="tablist" aria-label="View">
+          {(["score", "resume"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={mobileView === v}
+              onClick={() => setMobileView(v)}
+              className={cx(
+                "flex-1 rounded-full px-3 py-1.5 text-sm font-medium transition",
+                mobileView === v ? "bg-ink text-paper" : "text-secondary",
+              )}
+            >
+              {v === "score" ? "Why this score" : "Resume"}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid flex-1 overflow-hidden lg:grid-cols-[1.15fr_1fr]">
+          <div className={cx("scrollbar-thin space-y-7 overflow-y-auto overscroll-contain p-5 sm:p-6", mobileView === "resume" && "max-lg:hidden")}>
             {/* Knockouts */}
             {card.knockouts.length > 0 && (
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Must-haves</h3>
-                <ul className="mt-2 space-y-2">
+                <Kicker>Must-haves</Kicker>
+                <ul className="mt-3 space-y-2.5">
                   {card.knockouts.map((k) => {
                     const r = s.knockouts.find((x) => x.id === k.id);
                     const status = result.knockoutsFailed.includes(k.id) ? "not_met" : result.knockoutsUnclear.includes(k.id) ? "unclear" : "met";
                     return (
-                      <li key={k.id} className="rounded-lg border border-rule bg-white p-3">
-                        <div className="flex items-center gap-2 text-sm font-medium">
-                          <span className={cx(status === "met" ? "text-signal" : status === "not_met" ? "text-rose-600" : "text-amber-600")}>
+                      <li key={k.id} className="rounded-2xl border border-rule/80 bg-white p-4">
+                        <div className="flex items-start gap-2.5 text-sm font-semibold">
+                          <span
+                            className={cx(
+                              "grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px]",
+                              status === "met" ? "bg-mint-soft text-signal" : status === "not_met" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700",
+                            )}
+                          >
                             {status === "met" ? "✓" : status === "not_met" ? "✗" : "?"}
                           </span>
                           {k.label}
-                          <span className="text-xs font-normal text-secondary">— {r?.note}</span>
                         </div>
+                        {r?.note && <p className="mt-1.5 pl-[30px] text-sm leading-relaxed text-secondary">{r.note}</p>}
                         {r && r.evidence.length > 0 && (
-                          <div className="mt-2 space-y-1">
+                          <div className="mt-3 space-y-1.5">
                             {r.evidence.map((e, i) => (
                               <Quote key={i} e={e} onClick={() => pick(e.quote)} />
                             ))}
@@ -201,20 +252,20 @@ export default function CandidateDrawer({
 
             {/* Criteria */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Why this score</h3>
-              <ul className="mt-2 space-y-2">
+              <Kicker>Why this score</Kicker>
+              <ul className="mt-3 space-y-2.5">
                 {card.criteria.map((k) => {
                   const r = s.criteria.find((x) => x.id === k.id);
                   const sc = result.criterion.find((x) => x.id === k.id)!;
                   return (
-                    <li key={k.id} className="rounded-lg border border-rule bg-white p-3">
+                    <li key={k.id} className="rounded-2xl border border-rule/80 bg-white p-4">
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-sm font-medium">
                           {k.label} <span className="text-xs font-normal text-secondary/70">· {sc.weightPct}% weight</span>
                         </span>
                         <span className="flex items-center gap-1.5">
                           {[1, 2, 3, 4, 5].map((n) => (
-                            <span key={n} className={cx("h-2 w-4 rounded-sm", n <= sc.effective ? "bg-brand" : "bg-slate-200")} />
+                            <span key={n} className={cx("h-2 w-4 rounded-full transition-colors", n <= sc.effective ? "bg-signal" : "bg-ink/[0.08]")} />
                           ))}
                           <span className="ml-1 text-xs tabular-nums text-secondary">{sc.effective}/5</span>
                         </span>
@@ -226,7 +277,7 @@ export default function CandidateDrawer({
                       )}
                       {r?.rationale && <p className="mt-1.5 text-sm text-secondary">{r.rationale}</p>}
                       {r && r.evidence.length > 0 && (
-                        <div className="mt-2 space-y-1">
+                        <div className="mt-3 space-y-1.5">
                           {r.evidence.map((e, i) => (
                             <Quote key={i} e={e} onClick={() => pick(e.quote)} />
                           ))}
@@ -241,12 +292,12 @@ export default function CandidateDrawer({
             {/* Conditions */}
             <section>
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Conditions: ask on the call</h3>
+                <Kicker>Conditions: ask on the call</Kicker>
                 <CopyButton text={questions} label="Copy questions" />
               </div>
-              <ol className="mt-2 space-y-2">
+              <ol className="mt-3 space-y-2.5">
                 {s.conditions.map((q, i) => (
-                  <li key={i} className="rounded-lg border border-sky-200 bg-sky-50/50 p-3">
+                  <li key={i} className="rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-4">
                     <p className="text-sm font-medium">
                       {i + 1}. {q.question}
                     </p>
@@ -264,7 +315,7 @@ export default function CandidateDrawer({
             {/* Red flags + strengths */}
             <section className="grid sm:grid-cols-2 gap-4">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Strengths</h3>
+                <Kicker>Strengths</Kicker>
                 <ul className="mt-2 space-y-1 text-sm">
                   {s.strengths.map((x, i) => (
                     <li key={i} className="flex gap-2">
@@ -287,7 +338,7 @@ export default function CandidateDrawer({
                 )}
               </div>
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">Red flags</h3>
+                <Kicker>Red flags</Kicker>
                 {s.redFlags.length === 0 ? (
                   <p className="mt-2 text-sm text-secondary">None found.</p>
                 ) : (
@@ -315,21 +366,21 @@ export default function CandidateDrawer({
             </section>
           </div>
 
-          <div className="hidden lg:flex flex-col border-l border-rule bg-white overflow-hidden">
-            <div className="flex items-center justify-between border-b border-rule px-4 py-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-secondary">
+          <div className={cx("flex-col overflow-hidden border-l border-rule/80 bg-white", mobileView === "resume" ? "flex" : "hidden lg:flex")}>
+            <div className="flex items-center justify-between border-b border-rule/80 px-5 py-2.5">
+              <span className="label text-[0.68rem] text-secondary">
                 Resume {showOriginal && !blind ? "(original)" : "(as the scorer saw it)"}
               </span>
               {!blind && (
-                <button onClick={() => setShowOriginal((v) => !v)} className="text-xs text-brand hover:underline">
+                <button type="button" onClick={() => setShowOriginal((v) => !v)} className="rounded-full bg-wash px-2.5 py-1 text-xs font-medium text-signal transition hover:bg-mint-soft">
                   {showOriginal ? "Show anonymised" : "Show original"}
                 </button>
               )}
             </div>
-            <div className="flex-1 overflow-y-auto scrollbar-thin p-4">
+            <div className="scrollbar-thin flex-1 overflow-y-auto overscroll-contain p-5">
               <Highlighted text={resumeText} quotes={verifiedQuotes} active={active} />
             </div>
-            <p className="border-t border-rule px-4 py-2 text-[11px] text-secondary/70">
+            <p className="border-t border-rule/80 px-5 py-2.5 text-[11px] text-secondary/80">
               Highlighted: verified evidence. Click a quote on the left to jump to it.
             </p>
           </div>

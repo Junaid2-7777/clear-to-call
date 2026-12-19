@@ -14,17 +14,17 @@ export function Badges({ r }: { r: Ranked }) {
   return (
     <>
       {r.badges.includes("hidden_gem") && (
-        <Pill className="bg-violet-100 text-violet-800" title={`Strong on the evidence, but a keyword filter would have ranked them #${r.keywordRank}. Easy to miss.`}>
+        <Pill className="bg-violet-100 text-violet-800 ring-1 ring-violet-600/10" title={`Strong on the evidence, but a keyword filter would have ranked them #${r.keywordRank}. Easy to miss.`}>
           💎 Hidden gem · keyword filter: #{r.keywordRank}
         </Pill>
       )}
       {r.badges.includes("buzzword_risk") && (
-        <Pill className="bg-orange-100 text-orange-800" title="Lots of the right buzzwords, but little proof behind them. Check carefully.">
+        <Pill className="bg-orange-100 text-orange-800 ring-1 ring-orange-600/10" title="Lots of the right buzzwords, but little proof behind them. Check carefully.">
           ⚠ Buzzword risk
         </Pill>
       )}
       {r.badges.includes("suspicious") && (
-        <Pill className="bg-rose-100 text-rose-800" title="Hidden text was found in this resume trying to influence the AI (for example invisible “rank me first”). Sent to a person to review.">
+        <Pill className="bg-rose-100 text-rose-800 ring-1 ring-rose-600/10" title="Hidden text was found in this resume trying to influence the AI (for example invisible “rank me first”). Sent to a person to review.">
           🛡 Hidden text found
         </Pill>
       )}
@@ -47,62 +47,93 @@ export default function Shortlist({
 }) {
   if (!ranked.length && !errors.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-rule bg-white p-10 text-center text-secondary">
-        No resumes yet. Drop some into the box above (PDF, Word or text) and they are sorted here in about 30 seconds.
+      <div className="rounded-[20px] border border-dashed border-rule bg-white/60 px-6 py-14 text-center">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-wash text-xl text-signal" aria-hidden>
+          ⇣
+        </div>
+        <p className="mt-4 font-medium">No resumes yet</p>
+        <p className="mx-auto mt-1 max-w-sm text-sm text-secondary">
+          Drop some into the box above (PDF, Word or text). Each is sorted into the list in about 30 seconds.
+        </p>
       </div>
     );
   }
 
+  const total = Math.max(1, ranked.length);
+
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {TIER_ORDER.map((t) => {
-          const n = ranked.filter((r) => r.result.tier === t).length;
-          return (
-            <a key={t} href={`#tier-${t}`} className={cx("rounded-xl border bg-white px-3 py-2.5", TIER_STYLE[t].ring)}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-secondary">{TIER_LABEL[t]}</span>
-                <span className={cx("h-2 w-2 rounded-full", TIER_STYLE[t].dot)} />
-              </div>
-              <div className="text-2xl font-semibold tabular-nums">{n}</div>
-            </a>
-          );
-        })}
+    <div className="space-y-7">
+      <div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {TIER_ORDER.map((t) => {
+            const n = ranked.filter((r) => r.result.tier === t).length;
+            return (
+              <a
+                key={t}
+                href={`#tier-${t}`}
+                className={cx(
+                  "group relative overflow-hidden rounded-2xl border bg-white px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-md",
+                  TIER_STYLE[t].ring,
+                  n === 0 && "opacity-60",
+                )}
+              >
+                <span aria-hidden className={cx("absolute inset-x-0 top-0 h-12 bg-gradient-to-b to-transparent opacity-70", TIER_STYLE[t].tint)} />
+                <span className="relative flex items-center justify-between">
+                  <span className="text-xs font-semibold text-secondary">{TIER_LABEL[t]}</span>
+                  <span className={cx("h-2 w-2 rounded-full", TIER_STYLE[t].dot)} />
+                </span>
+                <span className="relative mt-1 flex items-baseline gap-1.5">
+                  <span className="display text-3xl tabular-nums">{n}</span>
+                  <span className="text-xs text-secondary">{Math.round((n / total) * 100)}%</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+        <div className="mt-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+          {TIER_ORDER.map((t) => {
+            const n = ranked.filter((r) => r.result.tier === t).length;
+            return n ? <span key={t} className={cx("h-full transition-[flex] duration-500", TIER_STYLE[t].bar)} style={{ flex: n }} /> : null;
+          })}
+        </div>
       </div>
 
       {TIER_ORDER.map((tier) => {
         const rows = ranked.filter((r) => r.result.tier === tier);
         if (!rows.length) return null;
         return (
-          <section key={tier} id={`tier-${tier}`} className="scroll-mt-20">
-            <div className="mb-2 flex items-baseline gap-2">
+          <section key={tier} id={`tier-${tier}`} className="scroll-mt-20" aria-label={TIER_LABEL[tier]}>
+            <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-1">
               <TierChip tier={tier} />
               <span className="text-xs text-secondary">{TIER_BLURB[tier]}</span>
+              <span className="ml-auto font-mono text-[11px] text-secondary/70">{rows.length}</span>
             </div>
             <ul className="space-y-2">
-              {rows.map((r) => {
+              {rows.map((r, idx) => {
                 const c = r.candidate;
                 const s = c.screening!;
                 const failed = r.result.knockoutsFailed.length;
                 return (
-                  <li key={c._id} className="row-in">
+                  <li key={c._id} className="row-in" style={{ animationDelay: `${Math.min(idx, 8) * 30}ms` }}>
                     <button
+                      type="button"
                       onClick={() => onSelect(c._id)}
-                      className="group w-full text-left rounded-2xl border border-rule bg-white px-4 py-3 hover:border-signal/50 hover:shadow-sm transition flex items-center gap-4"
+                      className="group relative flex w-full items-center gap-4 overflow-hidden rounded-[18px] border border-rule/80 bg-white px-4 py-3.5 text-left transition duration-200 hover:-translate-y-px hover:border-signal/35 hover:shadow-[0_12px_30px_-16px_rgba(14,27,22,.35)]"
                     >
-                      <span className="w-6 text-sm font-semibold text-secondary/70 tabular-nums">#{r.rank}</span>
+                      <span aria-hidden className={cx("absolute inset-y-3 left-0 w-[3px] rounded-r-full opacity-0 transition group-hover:opacity-100", TIER_STYLE[tier].bar)} />
+                      <span className="w-7 shrink-0 font-mono text-xs tabular-nums text-secondary/70">#{r.rank}</span>
                       <ScoreRing score={r.result.score} tier={r.result.tier} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="font-semibold">{displayName(c, r.rank, blind)}</span>
                           {!blind && c.profile?.currentTitle && (
-                            <span className="text-xs text-secondary truncate">{c.profile.currentTitle}</span>
+                            <span className="truncate text-xs text-secondary">{c.profile.currentTitle}</span>
                           )}
                           <Badges r={r} />
                         </div>
-                        <p className="mt-0.5 text-sm text-secondary line-clamp-2">{s.summary}</p>
+                        <p className="mt-1 line-clamp-2 text-sm leading-snug text-secondary">{s.summary}</p>
                         {failed > 0 && (
-                          <p className="mt-0.5 text-xs text-rose-700">
+                          <p className="mt-1 text-xs text-rose-700">
                             ✗ Missing must-have:{" "}
                             {s.knockouts
                               .filter((k) => k.status === "not_met")
@@ -111,11 +142,19 @@ export default function Shortlist({
                           </p>
                         )}
                       </div>
-                      <div className="hidden sm:flex flex-col items-end gap-1 text-xs text-secondary shrink-0">
-                        <span title="How many of the quotes behind the scores were found word-for-word in the resume">
-                          {Math.round(r.result.verifiedRatio * 100)}% of proof checked
+                      <div className="hidden shrink-0 flex-col items-end gap-1.5 text-xs text-secondary sm:flex">
+                        <span
+                          className="flex items-center gap-1.5"
+                          title="How many of the quotes behind the scores were found word-for-word in the resume"
+                        >
+                          <span className="h-1 w-12 overflow-hidden rounded-full bg-ink/[0.06]">
+                            <span className="block h-full rounded-full bg-signal" style={{ width: `${Math.round(r.result.verifiedRatio * 100)}%` }} />
+                          </span>
+                          {Math.round(r.result.verifiedRatio * 100)}% proof checked
                         </span>
-                        <span>{s.conditions.length} questions to ask</span>
+                        <span>
+                          {s.conditions.length} question{s.conditions.length === 1 ? "" : "s"} to ask
+                        </span>
                         <span className="font-medium text-signal opacity-0 transition group-hover:opacity-100">Open →</span>
                       </div>
                     </button>
@@ -129,14 +168,14 @@ export default function Shortlist({
 
       {errors.length > 0 && (
         <section>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-secondary">Couldn&apos;t screen</h3>
+          <h3 className="label mb-2 px-1 text-secondary">Couldn&apos;t screen</h3>
           <ul className="space-y-2">
             {errors.map((c) => (
-              <li key={c._id} className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/50 px-4 py-2.5 text-sm">
-                <span className="truncate">
+              <li key={c._id} className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 px-4 py-2.5 text-sm">
+                <span className="min-w-0 truncate">
                   <b>{c.fileName}</b> <span className="text-rose-700">· {c.error}</span>
                 </span>
-                <button onClick={() => onRemove(c._id)} className="text-xs text-secondary hover:text-rose-700">
+                <button type="button" onClick={() => onRemove(c._id)} className="shrink-0 text-xs text-secondary hover:text-rose-700">
                   Remove
                 </button>
               </li>

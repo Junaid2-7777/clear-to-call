@@ -44,8 +44,13 @@ function Step({
     <section id={id} className="scroll-mt-20 border-t border-rule py-12 first:border-t-0 first:pt-0">
       <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,360px)]">
         <div>
-          <p className="label text-signal">Step {n}</p>
-          <h2 className="display mt-2 text-3xl">{title}</h2>
+          <p className="flex items-center gap-3">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-signal font-mono text-xs text-paper shadow-[0_6px_16px_-6px_rgba(16,115,79,.8)]">
+              {String(n).padStart(2, "0")}
+            </span>
+            <span className="label text-signal">Step {n}</span>
+          </p>
+          <h2 className="display mt-4 text-3xl sm:text-4xl">{title}</h2>
           <div className="mt-4 space-y-3 text-[17px] leading-relaxed text-ink/85">{children}</div>
         </div>
         {aside && <div className="lg:pt-8">{aside}</div>}
@@ -56,7 +61,7 @@ function Step({
 
 function Frame({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <figure className="rounded-2xl border border-rule bg-white p-4 shadow-sm">
+    <figure className="lift rounded-[20px] border border-rule/80 bg-white p-5 transition duration-500 hover:-translate-y-1 lg:rotate-[0.6deg] lg:hover:rotate-0">
       <figcaption className="label mb-3 text-secondary">{label}</figcaption>
       {children}
     </figure>
@@ -65,10 +70,15 @@ function Frame({ children, label }: { children: React.ReactNode; label: string }
 
 export default function Guide() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="max-w-3xl">
-        <p className="label text-signal">Guide · 2 minutes</p>
-        <h1 className="display mt-3 text-4xl sm:text-5xl">How to use Clear to Call</h1>
+        <p className="label inline-flex items-center gap-2 text-signal">
+          <span className="h-px w-6 bg-signal/50" aria-hidden />
+          Guide · 2 minutes
+        </p>
+        <h1 className="display mt-4 text-[2.6rem] sm:text-6xl">
+          How to use <span className="serif-i text-signal">Clear to Call</span>
+        </h1>
         <p className="mt-4 text-lg text-secondary">
           Seven short steps, from a job description to knowing who to phone. You don&apos;t need an account, and the sample
           job lets you try every step without uploading anything.
@@ -80,7 +90,7 @@ export default function Guide() {
           <ol className="sticky top-24 space-y-1 text-sm">
             {TOC.map(([id, label], i) => (
               <li key={id}>
-                <a href={`#${id}`} className="flex gap-2 rounded-lg px-2 py-1.5 text-secondary hover:bg-wash hover:text-ink">
+                <a href={`#${id}`} className="flex gap-2 rounded-xl px-2.5 py-1.5 text-secondary transition hover:bg-wash hover:text-ink">
                   <span className="w-4 tabular-nums text-secondary/60">{id === "faq" ? "?" : i + 1}</span>
                   {label}
                 </a>
@@ -334,7 +344,7 @@ export default function Guide() {
 
           <section id="faq" className="scroll-mt-20 border-t border-rule py-12">
             <h2 className="display text-3xl">Questions</h2>
-            <div className="mt-6 divide-y divide-rule rounded-2xl border border-rule bg-white">
+            <div className="lift mt-6 divide-y divide-rule/80 overflow-hidden rounded-[20px] border border-rule/80 bg-white">
               {[
                 [
                   "Does the AI decide who gets hired?",
@@ -360,7 +370,7 @@ export default function Guide() {
                 <details key={q} className="group px-5 py-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                     {q}
-                    <span className="text-signal transition group-open:rotate-45" aria-hidden>
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wash text-signal transition duration-300 group-open:rotate-45 group-open:bg-signal group-open:text-paper" aria-hidden>
                       +
                     </span>
                   </summary>
@@ -370,9 +380,13 @@ export default function Guide() {
             </div>
           </section>
 
-          <div className="on-dark flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-night px-7 py-8 text-paper">
+          <div className="on-dark relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[28px] bg-night px-7 py-9 text-paper shadow-[0_30px_80px_-30px_rgba(4,9,7,.7)] sm:px-10">
+            <div aria-hidden className="aurora -right-20 -top-32 -z-10 h-72 w-96 bg-signal/40" />
+            <div aria-hidden className="bg-grid absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_80%_at_100%_0%,#000_20%,transparent_70%)]" />
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Ready? It takes ten seconds.</h2>
+              <h2 className="display text-3xl">
+                Ready? It takes <span className="serif-i text-mint-sheen">ten seconds.</span>
+              </h2>
               <p className="mt-1 text-fog">Open the sample job and click around. Nothing can break.</p>
             </div>
             <DemoButton>Open the sample job</DemoButton>

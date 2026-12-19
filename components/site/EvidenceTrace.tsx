@@ -24,7 +24,7 @@ function M({ k, active, children }: { k: Key; active: Key | null; children: Reac
     <mark
       className={cx(
         "rounded px-0.5 text-ink transition-colors duration-300",
-        active === k ? "bg-mint" : "bg-mint-soft/60",
+        active === k ? "bg-mint shadow-[0_0_0_2px_var(--color-signal)]" : "bg-mint-soft/50",
       )}
     >
       {children}
@@ -37,7 +37,8 @@ export default function EvidenceTrace() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
-      <figure className="rounded-2xl bg-paper p-6 text-ink sm:p-8">
+      <figure className="relative rounded-[22px] bg-paper p-6 text-ink shadow-[0_40px_100px_-30px_rgba(0,0,0,.9)] ring-1 ring-white/10 sm:p-8">
+        <span aria-hidden className="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-mint to-transparent" />
         <figcaption className="flex flex-wrap items-center justify-between gap-2">
           <span className="label text-secondary">Her resume, as written</span>
           <span className="label rounded-full bg-ink/5 px-2.5 py-1 text-secondary">Home Loan Advisor · Mesquite, TX</span>
@@ -85,10 +86,19 @@ export default function EvidenceTrace() {
                 onClick={() => setActive(r.key)}
                 aria-pressed={active === r.key}
                 className={cx(
-                  "w-full rounded-xl border px-4 py-3 text-left transition",
-                  active === r.key ? "border-mint/60 bg-white/[0.06]" : "border-white/10 hover:border-white/25",
+                  "relative w-full overflow-hidden rounded-2xl border px-4 py-3 text-left transition duration-300",
+                  active === r.key
+                    ? "border-mint/40 bg-mint/[0.06] shadow-[0_0_30px_-10px_rgba(140,240,184,.4)]"
+                    : "border-white/[0.07] bg-white/[0.02] hover:border-white/20",
                 )}
               >
+                <span
+                  aria-hidden
+                  className={cx(
+                    "absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-mint transition-transform duration-300",
+                    active === r.key ? "scale-y-100" : "scale-y-0",
+                  )}
+                />
                 <div className="flex items-center justify-between gap-3">
                   <span className="label text-fog">{r.kind}</span>
                   <span
@@ -108,7 +118,7 @@ export default function EvidenceTrace() {
             </li>
           ))}
         </ol>
-        <div className="mt-4 rounded-xl border border-sky-300/20 bg-sky-300/[0.06] p-4">
+        <div className="mt-4 rounded-2xl border border-sky-300/20 bg-gradient-to-br from-sky-300/[0.09] to-transparent p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">Result: Conditional</span>
             <span className="label text-sky-200">Score 68 · call her, and ask</span>

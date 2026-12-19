@@ -8,6 +8,7 @@ import type {
   RoleDTO,
   Scorecard,
 } from "@/lib/types";
+import { weightPercentages } from "@/lib/scoring";
 import { Button, cx } from "./ui";
 
 function applySuggestion(card: Scorecard, s: InsightSuggestion): Scorecard {
@@ -104,16 +105,16 @@ function describe(card: Scorecard, s: InsightSuggestion) {
       return `Loosen the must-have “${k?.label}” to “${s.proposedLabel}”`;
     case "remove_knockout":
       return `Drop the must-have “${k?.label}”`;
-    case "reweight":
+    case "reweight": {
+      // proposedWeights are raw 0-10 slider values; show the share each would get, like the sliders do.
+      const pct = weightPercentages(applySuggestion(card, s));
       return (
         "Change what matters most: " +
         s.proposedWeights
-          .map(
-            (w) =>
-              `${card.criteria.find((c) => c.id === w.id)?.label ?? w.id} ${w.weight}%`,
-          )
+          .map((w) => `${card.criteria.find((c) => c.id === w.id)?.label ?? w.id} ${pct[w.id] ?? 0}%`)
           .join(", ")
       );
+    }
     case "add_criterion":
       return `Also score “${s.proposedLabel}”`;
   }
@@ -174,9 +175,12 @@ export default function InsightsBanner({
 
   if (!ins) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rule bg-white px-5 py-4">
+      <div className="lift flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-rule/80 bg-white px-5 py-4">
         <div className="min-w-0 text-sm">
-          <p className="font-semibold">Second opinion on the whole pile</p>
+          <p className="flex items-center gap-2 font-semibold">
+            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-wash text-xs text-signal">✦</span>
+            Second opinion on the whole pile
+          </p>
           <p className="text-secondary">
             The AI looks across all {candidateCount} people at once and suggests changes to your checklist.
           </p>
@@ -198,7 +202,7 @@ export default function InsightsBanner({
   const pending = ins.suggestions.filter((sg) => !isApplied(card, sg)).length;
 
   return (
-    <div className="rounded-2xl border border-signal/20 bg-wash/60">
+    <div className="overflow-hidden rounded-[20px] border border-signal/20 bg-gradient-to-br from-wash via-wash/60 to-white">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -206,10 +210,12 @@ export default function InsightsBanner({
         className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left"
       >
         <div className="min-w-0">
-          <p className="label text-signal">What the AI noticed across everyone</p>
+          <p className="label flex items-center gap-2 text-signal">
+            <span aria-hidden>✦</span> What the AI noticed across everyone
+          </p>
           <h3 className="mt-1 font-semibold leading-snug">{name(ins.headline)}</h3>
         </div>
-        <span className="mt-1 shrink-0 whitespace-nowrap text-sm font-medium text-signal">
+        <span className="mt-1 shrink-0 whitespace-nowrap rounded-full bg-white/80 px-3 py-1 text-sm font-medium text-signal ring-1 ring-signal/15">
           {open ? "Hide ▴" : pending > 0 ? `${pending} suggestion${pending === 1 ? "" : "s"} ▾` : "Details ▾"}
         </span>
       </button>
@@ -238,7 +244,7 @@ export default function InsightsBanner({
                     <div
                       key={i}
                       className={cx(
-                        "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3",
+                        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition",
                         applied ? "border-signal/30 bg-mint-soft/40" : "border-rule bg-white",
                       )}
                     >
