@@ -14,6 +14,12 @@ const resume = `Senior Loan Officer, Lone Star Home Lending — Mar 2019 – Pre
 NMLS #1849302 — Licensed in TX and OK.`;
 
 describe("verifyQuote", () => {
+  it("accepts nearby lines joined with a pipe, rejects far-apart or invented fragments", () => {
+    const resume = "EXPERIENCE\nLoan Officer, Ranger Mortgage Co.\nGrand Prairie, TX | Jun 2020 - Dec 2020\n" + "filler words ".repeat(60) + "Closed 40 loans";
+    expect(verifyQuote("Loan Officer, Ranger Mortgage Co. | Jun 2020 - Dec 2020", resume)).toBe("near");
+    expect(verifyQuote("Loan Officer, Ranger Mortgage Co. | Closed 40 loans", resume)).toBe("none");
+    expect(verifyQuote("Loan Officer, Ranger Mortgage Co. | Jun 2015 - Dec 2020", resume)).toBe("none");
+  });
   it("accepts exact quotes despite punctuation and case", () => {
     expect(verifyQuote("closed 142 residential mortgage loans ($48.6M volume) in 2023", resume)).toBe("exact");
     expect(verifyQuote("NMLS #1849302", resume)).toBe("exact");

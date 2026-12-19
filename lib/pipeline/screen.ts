@@ -1,7 +1,7 @@
 import { callJSON, MODELS, SCREEN_REASONING, type Reasoning } from "../llm";
 import { ProfileSchema, ScreeningSchema } from "../schemas";
 import { EXTRACT_SYSTEM, extractUser } from "@/prompts/extract";
-import { SCREEN_PROMPT_VERSION, SCREEN_SYSTEM, screenUser } from "@/prompts/screen";
+import { SCREEN_PROMPT_VERSION, SCREEN_SYSTEM, screenUser, todayLabel } from "@/prompts/screen";
 import { redact } from "../redact";
 import { makeVerifier } from "../verify";
 import { scanForInjection } from "../injection";
@@ -30,7 +30,7 @@ export type ScreenOutput = {
   llm: { models: string[]; latencyMs: number; cached: boolean };
 };
 
-const EXTRACT_VERSION = "extract-v1";
+const EXTRACT_VERSION = "extract-v2";
 
 async function cached<T>(key: string, field: "profile" | "screening", run: () => Promise<T>): Promise<[T, boolean]> {
   try {
@@ -76,6 +76,9 @@ export async function screenText(opts: {
   screenReasoning?: Reasoning;
 }): Promise<ScreenOutput> {
   const { text, roleTitle, scorecard, onStep = () => {} } = opts;
+  // Date maths ("Jun 2020 - Present") depends on today, so cached results are only reused within a month.
+  const today = todayLabel();
+  const month = today.split(" ").slice(1).join("-");
   const screenModel = opts.screenModel ?? MODELS.strong;
   const screenReasoning = opts.screenReasoning ?? SCREEN_REASONING;
   const models = new Set<string>();
@@ -89,11 +92,11 @@ export async function screenText(opts: {
   onStep("extracting");
   let profile = opts.existingProfile ?? null;
   if (!profile) {
-    const [p, hit] = await cached(`${EXTRACT_VERSION}:${MODELS.fast}:${sha(text)}`, "profile", async () => {
+    const [p, hit] = await cached(`${EXTRACT_VERSION}:${month}:${MODELS.fast}:${sha(text)}`, "profile", async () => {
       const r = await callJSON({
         model: MODELS.fast,
         system: EXTRACT_SYSTEM,
-        user: extractUser(text),
+        user: extractUser(text, today),
         schema: ProfileSchema,
         name: "resume_profile",
         maxTokens: 3000,
@@ -112,13 +115,13 @@ export async function screenText(opts: {
   // LLM #2: judge the anonymised resume against the scorecard.
   onStep("scoring");
   const cHash = criteriaHash(scorecard);
-  const cacheKey = `${SCREEN_PROMPT_VERSION}:${screenModel}:${screenReasoning}:${cHash}:${sha(redactedText)}`;
+  const cacheKey = `${SCREEN_PROMPT_VERSION}:${month}:${screenModel}:${screenReasoning}:${cHash}:${sha(redactedText)}`;
   const [raw, hit] = await cached(cacheKey, "screening", async () => {
     const r = await callJSON({
       model: screenModel,
       reasoning: screenReasoning,
       system: SCREEN_SYSTEM,
-      user: screenUser(scorecard, roleTitle, redactedText),
+      user: screenUser(scorecard, roleTitle, redactedText, today),
       schema: ScreeningSchema,
       name: "resume_screening",
       maxTokens: 5000,

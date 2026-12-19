@@ -29,6 +29,7 @@ export default function WeightPanel({
             </div>
             <input
               type="range"
+              aria-label={`Weight for ${c.label}`}
               min={0}
               max={10}
               step={1}

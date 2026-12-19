@@ -145,14 +145,18 @@ export function rankPool(candidates: CandidateDTO[], card: Scorecard): Ranked[] 
   const n = rows.length;
   const gemGap = Math.max(3, Math.round(n / 4));
   const topQuarter = Math.max(1, Math.ceil(n * 0.25));
+  // Rank comparisons mean nothing in a tiny pool: only badge from 4 candidates up.
+  const rankBadges = n >= 4;
 
   return rows.map((r, i) => {
     const rank = i + 1;
     const kr = keywordRank.get(r.candidate._id)!;
     const badges: Badge[] = [];
-    if (kr - rank >= gemGap && (r.result.tier === "clear" || r.result.tier === "conditional")) badges.push("hidden_gem");
+    if (rankBadges && kr - rank >= gemGap && (r.result.tier === "clear" || r.result.tier === "conditional")) badges.push("hidden_gem");
     if (
+      rankBadges &&
       kr <= topQuarter &&
+      r.keywordScore > 0 &&
       (r.result.tier === "refer" || r.result.tier === "declined" || r.result.verifiedRatio < 0.5) &&
       !r.result.knockoutsFailed.length
     )

@@ -28,7 +28,7 @@ export default function OutreachBox({ candidateId, suggested }: { candidateId: s
     }
   }
 
-  const body = email ? email.body.replaceAll("{{sender}}", sender || "{{sender}}") : "";
+  const body = email ? email.body.replaceAll("{{sender}}", sender.trim() || "[Your name]") : "";
 
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-3">

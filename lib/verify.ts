@@ -7,7 +7,10 @@ import type { Verification } from "./types";
  * 2. Exact substring after normalising → "exact".
  * 3. Otherwise slide a window the size of the quote across the resume and take the best
  *    token overlap. ≥ 85% → "near" (small differences like a dropped word or fixed typo).
- * 4. Otherwise → "none" (the model paraphrased or invented it).
+ * 4. A quote that joins nearby lines with " | " (e.g. "Loan Officer, Acme | Jun 2020 - Dec 2020", where
+ *    the resume has a city line in between) → "near" if every fragment is in the resume and they all
+ *    sit within a few lines of each other.
+ * 5. Otherwise → "none" (the model paraphrased or invented it).
  */
 
 export function normalise(s: string): string {
@@ -54,14 +57,35 @@ export function bestWindowOverlap(quoteTokens: string[], textTokens: string[]): 
   return best / n;
 }
 
+/** How far apart (in normalised characters) joined fragments may be. About 3–4 resume lines. */
+const FRAGMENT_SPAN = 240;
+
 export function verifyQuote(quote: string, text: string, normalisedText?: string): Verification {
   const q = normalise(quote);
   if (q.length < 3) return "none";
   const t = normalisedText ?? normalise(text);
   if (t.includes(q)) return "exact";
+
+  const parts = quote.split(/\s*[|\u2022\u00b7]\s*/).map(normalise).filter(Boolean);
+  if (parts.length > 1 && parts.every((p) => p.length >= 3) && fragmentsNearby(parts, t)) return "near";
+
   const qt = tokens(q);
   if (qt.length < 4) return "none"; // too short to fuzzy-match safely
   return bestWindowOverlap(qt, tokens(t)) >= 0.85 ? "near" : "none";
+}
+
+/** Every fragment occurs in the text, and some placement of them fits inside FRAGMENT_SPAN. */
+function fragmentsNearby(parts: string[], t: string): boolean {
+  const positions = parts.map((p) => {
+    const out: number[] = [];
+    for (let i = t.indexOf(p); i !== -1; i = t.indexOf(p, i + 1)) out.push(i);
+    return out;
+  });
+  if (positions.some((ps) => !ps.length)) return false;
+  // Anchor on each occurrence of the first fragment; the rest must fall within the span after it.
+  return positions[0].some((start) =>
+    positions.slice(1).every((ps) => ps.some((i) => i >= start - FRAGMENT_SPAN && i <= start + FRAGMENT_SPAN)),
+  );
 }
 
 /** Verify a batch of quotes against one resume (normalises the resume once). */
