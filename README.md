@@ -8,7 +8,7 @@
 
 An AI recruiting agent that screens a batch of resumes, ranks candidates into four clear tiers, backs every reason with quotes **verified against the resume in code**, and tells the recruiter what to ask on the phone screen. From the same role it writes a ready-to-publish job post and picks where to post it.
 
-**[Live app](https://clear2call.junaidahamed.cv)** · **[Try the demo role](https://clear2call.junaidahamed.cv/app)** · **[2-minute guide](https://clear2call.junaidahamed.cv/guide)** · **[Eval results](docs/eval-results.md)** · **Video:** _add link_
+**[Live app](https://clear2call.junaidahamed.cv)** · **[Try the demo role](https://clear2call.junaidahamed.cv/app)** · **[2-minute guide](https://clear2call.junaidahamed.cv/guide)** · **[Eval results](docs/eval-results.md)** · **[Video](https://youtu.be/Bt7TRxD8NRg)**
 
 ![Tests](https://img.shields.io/badge/unit_tests-22%2F22_passing-2ea44f)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict%2C_0_errors-3178c6)
