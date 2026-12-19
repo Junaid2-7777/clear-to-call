@@ -54,8 +54,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
 
-      <footer className="relative border-t border-white/[0.08]">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <footer className="relative isolate min-h-[25cqw] overflow-hidden border-t border-white/[0.08] [container-type:inline-size]">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           {/* Top: statement + links */}
           <div className="grid gap-12 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
             <div>
@@ -115,30 +115,37 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 href="#main"
                 className="group col-span-2 inline-flex items-center gap-3 self-start text-sm text-white/75 transition hover:text-white sm:col-span-1 sm:flex-col sm:items-end"
               >
-                <span className="grid h-12 w-12 place-items-center rounded-full border border-white/15 transition duration-300 group-hover:-translate-y-0.5 group-hover:border-burgundy-bright group-hover:bg-burgundy">
-                  <ArrowUp size={18} />
+                <span className="grid h-10 w-10 place-items-center rounded-full border border-white/15 transition duration-300 group-hover:-translate-y-0.5 group-hover:border-white/40">
+                  <ArrowUp size={16} />
                 </span>
                 Back to top
               </a>
             </div>
           </div>
 
-          {/* Wordmark: silk shows through the letters (black layer multiplied over the shader). */}
-          <div aria-hidden className="relative isolate overflow-hidden [container-type:inline-size]">
-            <Silk className="absolute inset-[3px] -z-10" angle={-0.4} scale={1.1} speed={0.14} />
-            <p className="display whitespace-nowrap bg-black px-[2.2cqw] pb-[3.4cqw] pt-[2.4cqw] text-center text-[17.4cqw] leading-[1.05] text-white mix-blend-multiply">
-              Clear to Call
-            </p>
-          </div>
-
-          {/* Bottom bar */}
-          <div className="flex flex-col gap-3 py-8 text-xs leading-relaxed text-white/45 md:flex-row md:items-start md:justify-between md:gap-10">
+          {/* Bottom bar (sits over the wordmark) */}
+          <div className="flex flex-col gap-3 border-t border-white/[0.08] pb-10 pt-8 text-xs leading-relaxed text-white/45 md:flex-row md:items-start md:justify-between md:gap-10">
             <p className="shrink-0 text-white/60">© 2026 Clear to Call · Built by Junaid for the SuperKreatives Buildathon</p>
             <p className="max-w-xl md:text-right">
               Every sample resume is fictional. Screening runs on open-weight models through Adaption Labs. Scores guide
               people; they never make the decision.
             </p>
           </div>
+        </div>
+
+        {/*
+          Background wordmark, edge to edge, behind all the footer text. A black layer with near-black letters is
+          multiplied over the silk shader, so only a faint sheen moves through the type; it fades out toward the top.
+          The footer's min-height keeps it taller than the wordmark, so the letters are never cut off.
+        */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 isolate select-none [mask-image:linear-gradient(to_bottom,rgba(0,0,0,.25)_0%,#000_65%)]"
+        >
+          <Silk className="absolute inset-[2px] -z-10" angle={-0.35} scale={1.2} speed={0.1} />
+          <p className="display whitespace-nowrap bg-black px-[2cqw] pb-[1.6cqw] pt-[3cqw] text-center text-[17.6cqw] leading-[1.05] text-[#5a5a5a] mix-blend-multiply">
+            Clear to Call
+          </p>
         </div>
       </footer>
     </div>
